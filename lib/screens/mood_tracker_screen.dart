@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:convert';
+import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/journal_entry.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -16,6 +17,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
   final List<JournalEntry> _entries = [];
   final List<Map<String, dynamic>> _dailyReflections = [];
   static const _prefsKey = 'journal_entries_v1';
+  StreamSubscription? _reflectionsSubscription;
 
   final Map<String, String> _moodEmoji = {
     'Happy': '😊',
@@ -31,46 +33,71 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
     _loadEntries();
   }
 
+  @override
+  void dispose() {
+    _reflectionsSubscription?.cancel();
+    super.dispose();
+  }
+
   Future<void> _loadEntries() async {
     final user = FirebaseAuth.instance.currentUser;
+    print('Mood Tracker: Loading entries for user: ${user?.uid}');
     
-    // Try to load from Firestore first
+    // Listen to Firestore in real-time
     if (user != null) {
       try {
-        final snapshot = await FirebaseFirestore.instance
+        _reflectionsSubscription?.cancel();
+        _reflectionsSubscription = FirebaseFirestore.instance
             .collection('users')
             .doc(user.uid)
             .collection('daily_reflections')
             .orderBy('timestamp', descending: true)
             .limit(30)
-            .get();
-        
-        if (snapshot.docs.isNotEmpty) {
-          setState(() {
-            _entries.clear();
-            _dailyReflections.clear();
-            for (var doc in snapshot.docs) {
-              final data = doc.data();
-              final entry = JournalEntry(
-                text: data['reflection'] ?? 'Daily reflection',
-                timestamp: DateTime.parse(data['timestamp'] ?? DateTime.now().toIso8601String()),
-                mood: data['mood_label'],
-              );
-              _entries.add(entry);
-              _dailyReflections.add(data);
-            }
-          });
-          return;
-        }
+            .snapshots()
+            .listen(
+          (snapshot) {
+            print('Mood Tracker: Real-time update - Found ${snapshot.docs.length} reflections');
+            setState(() {
+              _entries.clear();
+              _dailyReflections.clear();
+              for (var doc in snapshot.docs) {
+                final data = doc.data();
+                print('Mood Tracker: Processing reflection from ${data['timestamp']}');
+                final entry = JournalEntry(
+                  text: data['reflection'] ?? 'Daily reflection',
+                  timestamp: DateTime.parse(data['timestamp'] ?? DateTime.now().toIso8601String()),
+                  mood: data['mood_label'],
+                );
+                _entries.add(entry);
+                _dailyReflections.add(data);
+              }
+            });
+          },
+          onError: (e) {
+            print('Mood Tracker: Error loading real-time reflections: $e');
+            _loadEntriesFromLocalStorage();
+          },
+        );
+        return;
       } catch (e) {
-        print('Error loading from Firestore: $e');
+        print('Mood Tracker: Error setting up listener: $e');
       }
+    } else {
+      print('Mood Tracker: No user logged in');
     }
     
     // Fall back to local storage
+    _loadEntriesFromLocalStorage();
+  }
+
+  void _loadEntriesFromLocalStorage() async {
+    print('Mood Tracker: Loading from local storage');
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_prefsKey);
-    if (raw == null) return;
+    if (raw == null) {
+      print('Mood Tracker: No local entries found');
+      return;
+    }
     try {
       final list = json.decode(raw) as List<dynamic>;
       setState(() {
@@ -80,8 +107,9 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
           list.map((e) => JournalEntry.fromJson(e as Map<String, dynamic>)),
         );
       });
-    } catch (_) {
-      // ignore parse errors
+      print('Mood Tracker: Loaded ${_entries.length} entries from local storage');
+    } catch (e) {
+      print('Mood Tracker: Error parsing local storage: $e');
     }
   }
 

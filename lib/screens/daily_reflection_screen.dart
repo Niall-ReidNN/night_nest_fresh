@@ -75,6 +75,10 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
     final prefs = await SharedPreferences.getInstance();
     final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
     
+    print('Daily Reflection: Saving for date: $today');
+    print('Daily Reflection: Reflection text length: ${_reflectionController.text.length}');
+    print('Daily Reflection: Mood value: $_moodValue');
+    
     // Save to local storage
     await prefs.setString('reflection_$today', _reflectionController.text);
     await prefs.setString('intention_$today', _intentionController.text);
@@ -82,9 +86,11 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
 
     // Save to Firestore
     final user = FirebaseAuth.instance.currentUser;
+    print('Daily Reflection: Current user: ${user?.uid}');
     if (user != null) {
       try {
         final moodLabel = _getMoodLabelForTracker(_moodValue.toInt());
+        print('Daily Reflection: Saving to Firestore with mood_label: $moodLabel');
         await FirebaseFirestore.instance
             .collection('users')
             .doc(user.uid)
@@ -97,9 +103,12 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
           'mood_label': moodLabel,
           'timestamp': DateTime.now().toIso8601String(),
         }, SetOptions(merge: true));
+        print('Daily Reflection: Successfully saved to Firestore');
       } catch (e) {
-        print('Error saving to Firestore: $e');
+        print('Daily Reflection: Error saving to Firestore: $e');
       }
+    } else {
+      print('Daily Reflection: No user logged in, skipping Firestore save');
     }
 
     // Also save to journal entries for mood tracker sync
