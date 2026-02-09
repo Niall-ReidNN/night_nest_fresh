@@ -1,0 +1,284 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:intl/intl.dart';
+
+class DailyReflectionScreen extends StatefulWidget {
+  const DailyReflectionScreen({super.key});
+
+  @override
+  State<DailyReflectionScreen> createState() => _DailyReflectionScreenState();
+}
+
+class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
+  final TextEditingController _reflectionController = TextEditingController();
+  final TextEditingController _intentionController = TextEditingController();
+  double _moodValue = 3.0;
+  bool _isSaved = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadReflection();
+  }
+
+  @override
+  void dispose() {
+    _reflectionController.dispose();
+    _intentionController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadReflection() async {
+    final prefs = await SharedPreferences.getInstance();
+    final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    
+    setState(() {
+      _reflectionController.text = prefs.getString('reflection_$today') ?? '';
+      _intentionController.text = prefs.getString('intention_$today') ?? '';
+      _moodValue = (prefs.getDouble('mood_$today') ?? 3.0).clamp(1.0, 5.0);
+      _isSaved = _reflectionController.text.isNotEmpty || _intentionController.text.isNotEmpty;
+    });
+  }
+
+  Future<void> _saveReflection() async {
+    final prefs = await SharedPreferences.getInstance();
+    final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    
+    await prefs.setString('reflection_$today', _reflectionController.text);
+    await prefs.setString('intention_$today', _intentionController.text);
+    await prefs.setDouble('mood_$today', _moodValue);
+
+    if (mounted) {
+      setState(() => _isSaved = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('✓ Your reflection has been saved'),
+          backgroundColor: Color(0xFF00E6A8),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  String _getMoodLabel(double value) {
+    switch (value.toInt()) {
+      case 1:
+        return '😢 Struggling';
+      case 2:
+        return '😕 Difficult';
+      case 3:
+        return '😐 Neutral';
+      case 4:
+        return '🙂 Good';
+      case 5:
+        return '😄 Excellent';
+      default:
+        return 'Neutral';
+    }
+  }
+
+  Color _getMoodColor(double value) {
+    switch (value.toInt()) {
+      case 1:
+        return const Color(0xFFFF6B6B); // Red
+      case 2:
+        return const Color(0xFFFFB347); // Orange
+      case 3:
+        return const Color(0xFFFFC107); // Yellow
+      case 4:
+        return const Color(0xFF5EE2D7); // Cyan
+      case 5:
+        return const Color(0xFF00E6A8); // Green
+      default:
+        return const Color(0xFF5EE2D7);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Daily Reflection'),
+        backgroundColor: const Color(0xFF0A1F24),
+        elevation: 0,
+        centerTitle: true,
+      ),
+      backgroundColor: const Color(0xFF051115),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Reflection Section
+            Text(
+              'Reflect on your day',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F3038).withOpacity(0.6),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: const Color(0xFF5EE2D7).withOpacity(0.3),
+                ),
+              ),
+              child: TextField(
+                controller: _reflectionController,
+                maxLines: 5,
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+                decoration: InputDecoration(
+                  hintText:
+                      'What happened today? How did you feel? What are you grateful for?',
+                  hintStyle: TextStyle(
+                    color: Colors.white.withOpacity(0.5),
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.all(16),
+                ),
+              ),
+            ),
+            const SizedBox(height: 28),
+
+            // Tomorrow's Intention Section
+            Text(
+              'Set tomorrow\'s intention',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F3038).withOpacity(0.6),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: const Color(0xFF00D9FF).withOpacity(0.3),
+                ),
+              ),
+              child: TextField(
+                controller: _intentionController,
+                maxLines: 2,
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+                decoration: InputDecoration(
+                  hintText: 'One sentence intention for tomorrow...',
+                  hintStyle: TextStyle(
+                    color: Colors.white.withOpacity(0.5),
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.all(16),
+                ),
+              ),
+            ),
+            const SizedBox(height: 28),
+
+            // Mood Slider Section
+            Text(
+              'Choose your mood',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F3038).withOpacity(0.6),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: _getMoodColor(_moodValue).withOpacity(0.4),
+                  width: 2,
+                ),
+              ),
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  Text(
+                    _getMoodLabel(_moodValue),
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w600,
+                      color: _getMoodColor(_moodValue),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Slider(
+                    value: _moodValue,
+                    min: 1.0,
+                    max: 5.0,
+                    divisions: 4,
+                    activeColor: _getMoodColor(_moodValue),
+                    inactiveColor: Colors.white.withOpacity(0.2),
+                    onChanged: (value) {
+                      setState(() => _moodValue = value);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '😢',
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                      Text(
+                        '😄',
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 32),
+
+            // Save Button
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _saveReflection,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _getMoodColor(_moodValue),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  _isSaved ? '✓ Reflection saved' : 'Save reflection',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Info text
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0A1F24).withOpacity(0.8),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                'Your daily reflections are saved locally on your device and help you track your emotional journey over time.',
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.6),
+                  fontSize: 12,
+                  height: 1.5,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
