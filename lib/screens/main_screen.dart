@@ -1,6 +1,3 @@
-import 'dart:async';
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -12,31 +9,6 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  int _otherUsers = 0;
-  Timer? _simTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    _startSimulated();
-  }
-
-  void _startSimulated() {
-    final rnd = Random();
-    _simTimer?.cancel();
-    // Simulate 0..5 other users updating every 5 seconds
-    _simTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      final simulated = rnd.nextInt(6);
-      if (mounted) setState(() => _otherUsers = simulated);
-    });
-  }
-
-  @override
-  void dispose() {
-    _simTimer?.cancel();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -67,9 +39,7 @@ class _MainScreenState extends State<MainScreen> {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      _otherUsers > 0
-                          ? 'There are $_otherUsers other parents online looking for support'
-                          : 'Other parents are looking for support - connect in chat',
+                      'There are other parents online now',
                       style: const TextStyle(fontSize: 18),
                       textAlign: TextAlign.center,
                     ),
