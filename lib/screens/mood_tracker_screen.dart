@@ -14,6 +14,7 @@ class MoodTrackerScreen extends StatefulWidget {
 
 class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
   final List<JournalEntry> _entries = [];
+  final List<Map<String, dynamic>> _dailyReflections = [];
   static const _prefsKey = 'journal_entries_v1';
 
   final Map<String, String> _moodEmoji = {
@@ -47,6 +48,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
         if (snapshot.docs.isNotEmpty) {
           setState(() {
             _entries.clear();
+            _dailyReflections.clear();
             for (var doc in snapshot.docs) {
               final data = doc.data();
               final entry = JournalEntry(
@@ -55,6 +57,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
                 mood: data['mood_label'],
               );
               _entries.add(entry);
+              _dailyReflections.add(data);
             }
           });
           return;
@@ -72,6 +75,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
       final list = json.decode(raw) as List<dynamic>;
       setState(() {
         _entries.clear();
+        _dailyReflections.clear();
         _entries.addAll(
           list.map((e) => JournalEntry.fromJson(e as Map<String, dynamic>)),
         );
@@ -163,43 +167,77 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
             ),
             const SizedBox(height: 18),
             const Text(
-              'Recent entries',
+              'Daily Reflections',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Expanded(
-              child: _entries.isEmpty
-                  ? const Center(child: Text('No journal entries yet'))
+              child: _dailyReflections.isEmpty
+                  ? const Center(child: Text('No reflections yet'))
                   : ListView.builder(
-                      itemCount: _entries.length,
+                      itemCount: _dailyReflections.length,
                       itemBuilder: (context, i) {
-                        final e =
-                            _entries[_entries.length - 1 - i]; // newest first
+                        final reflection = _dailyReflections[i];
+                        final timestamp = DateTime.parse(reflection['timestamp'] ?? DateTime.now().toIso8601String());
+                        final moodEmoji = _moodEmoji[reflection['mood_label']] ?? '😐';
+                        
                         return Card(
                           margin: const EdgeInsets.symmetric(vertical: 8),
                           elevation: 2,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                            title: Text(
-                              e.text,
-                              style: const TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                            subtitle: Text(
-                              _formatDateTimeUK(e.timestamp),
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                            trailing: e.mood != null
-                                ? Chip(
-                                    backgroundColor: const Color(0xFF5EE2D7),
-                                    label: Text(
-                                      '${_moodEmoji[e.mood!] ?? ''} ${e.mood!}',
-                                      style: const TextStyle(fontWeight: FontWeight.w600),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      _formatDateTimeUK(timestamp),
+                                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                                     ),
-                                  )
-                                : null,
+                                    Chip(
+                                      backgroundColor: const Color(0xFF5EE2D7),
+                                      label: Text(
+                                        '$moodEmoji ${reflection['mood_label'] ?? 'Neutral'}',
+                                        style: const TextStyle(fontWeight: FontWeight.w600),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                if ((reflection['reflection'] ?? '').isNotEmpty) ...[
+                                  const Text(
+                                    'Reflection:',
+                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF5EE2D7)),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    reflection['reflection'] ?? '',
+                                    style: const TextStyle(fontSize: 14),
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 10),
+                                ],
+                                if ((reflection['intention'] ?? '').isNotEmpty) ...[
+                                  const Text(
+                                    'Tomorrow\'s Intention:',
+                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF00E6A8)),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    reflection['intention'] ?? '',
+                                    style: const TextStyle(fontSize: 14),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ],
+                            ),
                           ),
                         );
                       },
