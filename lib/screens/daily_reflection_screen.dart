@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
+import 'dart:convert';
+import '../models/journal_entry.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class DailyReflectionScreen extends StatefulWidget {
   const DailyReflectionScreen({super.key});
@@ -32,6 +36,33 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
     final prefs = await SharedPreferences.getInstance();
     final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
     
+    // Try to load from Firestore first
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      try {
+        final doc = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .collection('daily_reflections')
+            .doc(today)
+            .get();
+        
+        if (doc.exists) {
+          final data = doc.data() ?? {};
+          setState(() {
+            _reflectionController.text = data['reflection'] ?? '';
+            _intentionController.text = data['intention'] ?? '';
+            _moodValue = (data['mood'] ?? 3.0).toDouble().clamp(1.0, 5.0);
+            _isSaved = _reflectionController.text.isNotEmpty || _intentionController.text.isNotEmpty;
+          });
+          return;
+        }
+      } catch (e) {
+        print('Error loading from Firestore: $e');
+      }
+    }
+    
+    // Fall back to local storage
     setState(() {
       _reflectionController.text = prefs.getString('reflection_$today') ?? '';
       _intentionController.text = prefs.getString('intention_$today') ?? '';
@@ -44,9 +75,57 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
     final prefs = await SharedPreferences.getInstance();
     final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
     
+    // Save to local storage
     await prefs.setString('reflection_$today', _reflectionController.text);
     await prefs.setString('intention_$today', _intentionController.text);
     await prefs.setDouble('mood_$today', _moodValue);
+
+    // Save to Firestore
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      try {
+        final moodLabel = _getMoodLabelForTracker(_moodValue.toInt());
+        await FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .collection('daily_reflections')
+            .doc(today)
+            .set({
+          'reflection': _reflectionController.text,
+          'intention': _intentionController.text,
+          'mood': _moodValue,
+          'mood_label': moodLabel,
+          'timestamp': DateTime.now().toIso8601String(),
+        }, SetOptions(merge: true));
+      } catch (e) {
+        print('Error saving to Firestore: $e');
+      }
+    }
+
+    // Also save to journal entries for mood tracker sync
+    final moodLabel = _getMoodLabelForTracker(_moodValue.toInt());
+    final journalEntry = JournalEntry(
+      text: _reflectionController.text.isNotEmpty 
+        ? _reflectionController.text 
+        : 'Daily reflection',
+      timestamp: DateTime.now(),
+      mood: moodLabel,
+    );
+
+    // Load existing entries and update today's entry
+    final raw = prefs.getString('journal_entries_v1');
+    List<JournalEntry> entries = [];
+    if (raw != null) {
+      try {
+        final list = json.decode(raw) as List<dynamic>;
+        entries = list.map((e) => JournalEntry.fromJson(e as Map<String, dynamic>)).toList();
+        // Remove today's entry if it exists
+        entries.removeWhere((e) => e.timestamp.toIso8601String().substring(0, 10) == today);
+      } catch (_) {}
+    }
+    // Add the new entry
+    entries.add(journalEntry);
+    await prefs.setString('journal_entries_v1', json.encode(entries.map((e) => e.toJson()).toList()));
 
     if (mounted) {
       setState(() => _isSaved = true);
@@ -57,6 +136,23 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
           duration: Duration(seconds: 2),
         ),
       );
+    }
+  }
+
+  String _getMoodLabelForTracker(int value) {
+    switch (value) {
+      case 1:
+        return 'Sad';
+      case 2:
+        return 'Anxious';
+      case 3:
+        return 'Neutral';
+      case 4:
+        return 'Calm';
+      case 5:
+        return 'Happy';
+      default:
+        return 'Neutral';
     }
   }
 

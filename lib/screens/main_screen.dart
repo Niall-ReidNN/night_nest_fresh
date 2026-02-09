@@ -94,20 +94,6 @@ class _MainScreenState extends State<MainScreen> {
                           ),
                         ),
                         ElevatedButton.icon(
-                          icon: const Icon(Icons.book_outlined),
-                          label: const Text('Journal'),
-                          onPressed: () =>
-                              Navigator.pushNamed(context, '/journal'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF5EE2D7),
-                            foregroundColor: Colors.black,
-                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                        ElevatedButton.icon(
                           icon: const Icon(Icons.chat_bubble_outline),
                           label: const Text('Chat'),
                           onPressed: () =>

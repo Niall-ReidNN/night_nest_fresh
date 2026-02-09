@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/journal_entry.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class MoodTrackerScreen extends StatefulWidget {
   const MoodTrackerScreen({super.key});
@@ -29,6 +31,40 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
   }
 
   Future<void> _loadEntries() async {
+    final user = FirebaseAuth.instance.currentUser;
+    
+    // Try to load from Firestore first
+    if (user != null) {
+      try {
+        final snapshot = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .collection('daily_reflections')
+            .orderBy('timestamp', descending: true)
+            .limit(30)
+            .get();
+        
+        if (snapshot.docs.isNotEmpty) {
+          setState(() {
+            _entries.clear();
+            for (var doc in snapshot.docs) {
+              final data = doc.data();
+              final entry = JournalEntry(
+                text: data['reflection'] ?? 'Daily reflection',
+                timestamp: DateTime.parse(data['timestamp'] ?? DateTime.now().toIso8601String()),
+                mood: data['mood_label'],
+              );
+              _entries.add(entry);
+            }
+          });
+          return;
+        }
+      } catch (e) {
+        print('Error loading from Firestore: $e');
+      }
+    }
+    
+    // Fall back to local storage
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_prefsKey);
     if (raw == null) return;
