@@ -10,39 +10,6 @@ class RoomSelectionScreen extends StatefulWidget {
 }
 
 class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
-  final Map<String, int> _roomCounts = {};
-
-  @override
-  void initState() {
-    super.initState();
-    _listenToRoomPresence();
-  }
-
-  void _listenToRoomPresence() {
-    final rooms = [
-      'nicu',
-      'babies_at_home',
-      'children_in_hospital',
-      'night_feeding',
-      'breastfeeding',
-      'general',
-    ];
-    for (final room in rooms) {
-      FirebaseFirestore.instance
-          .collection('rooms')
-          .doc(room)
-          .collection('presence')
-          .snapshots()
-          .listen((snap) {
-            if (mounted) {
-              setState(() {
-                _roomCounts[room] = snap.docs.length;
-              });
-            }
-          });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -146,8 +113,6 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
     required IconData icon,
     required Color color,
   }) {
-    final count = _roomCounts[roomId] ?? 0;
-
     return Card(
       color: const Color(0xFF003A3F).withOpacity(0.8),
       elevation: 4,
@@ -191,17 +156,6 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.white.withOpacity(0.7),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      count > 0
-                          ? '$count ${count == 1 ? 'person' : 'people'} online'
-                          : 'No one online yet',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: color,
-                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
