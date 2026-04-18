@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -16,6 +17,15 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
+
+    // Set system UI overlay to match splash screen colors
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Color(0xFF003A3F),
+        statusBarBrightness: Brightness.dark,
+        statusBarIconBrightness: Brightness.light,
+      ),
+    );
 
     // Determine greeting based on time of day
     final hour = DateTime.now().hour;
@@ -60,35 +70,38 @@ class _SplashScreenState extends State<SplashScreen>
       backgroundColor: const Color(0xFF003A3F),
       body: FadeTransition(
         opacity: _fadeAnimation,
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Opacity(
-                opacity: 0.85,
-                child: ColorFiltered(
-                  colorFilter: ColorFilter.mode(
-                    Colors.white.withAlpha((0.8 * 255).toInt()),
-                    BlendMode.modulate,
-                  ),
-                  child: Image.asset(
-                    'assets/images/night_nest_logo.png',
-                    width: 250,
-                    height: 250,
+        child: SafeArea(
+          top: false,
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Opacity(
+                  opacity: 0.85,
+                  child: ColorFiltered(
+                    colorFilter: ColorFilter.mode(
+                      Colors.white.withAlpha((0.8 * 255).toInt()),
+                      BlendMode.modulate,
+                    ),
+                    child: Image.asset(
+                      'assets/images/night_nest_logo.png',
+                      width: 250,
+                      height: 250,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                _greeting,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w400,
-                  letterSpacing: 0.5,
+                const SizedBox(height: 24),
+                Text(
+                  _greeting,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w400,
+                    letterSpacing: 0.5,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

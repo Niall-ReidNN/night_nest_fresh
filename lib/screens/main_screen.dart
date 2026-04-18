@@ -105,6 +105,20 @@ class _MainScreenState extends State<MainScreen> {
                             ),
                           ),
                         ),
+                        ElevatedButton.icon(
+                          icon: const Icon(Icons.bedtime),
+                          label: const Text('Sleep Tracker'),
+                          onPressed: () =>
+                              Navigator.pushNamed(context, '/sleep_schedule'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF4B0082),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ],

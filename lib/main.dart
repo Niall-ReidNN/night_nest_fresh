@@ -21,6 +21,9 @@ import 'screens/grounding_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/password_screen.dart';
 import 'screens/daily_reflection_screen.dart';
+import 'screens/feed_logging_screen.dart';
+import 'screens/sleep_schedule_screen.dart';
+import 'screens/nappy_change_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -149,6 +152,9 @@ class NightNestApp extends StatelessWidget {
         '/grounding': (context) => const GroundingScreen(),
         '/settings': (context) => const SettingsScreen(),
         '/reflection': (context) => const DailyReflectionScreen(),
+        '/feeds': (context) => const FeedLoggingScreen(),
+        '/sleep_schedule': (context) => const SleepScheduleScreen(),
+        '/nappy': (context) => const NappyChangeScreen(),
       },
     );
   }

@@ -1,0 +1,33 @@
+NIGHT NEST - TERMS OF SERVICE
+
+Effective Date: February 2025
+
+1. ACCEPTANCE OF TERMS
+By accessing and using Night Nest, you accept and agree to be bound by the terms and provision of this agreement. If you do not agree to abide by the above, please do not use this service.
+
+2. SERVICE DESCRIPTION
+Night Nest is an emotional support tool designed to help parents reflect on and track their moods, feelings, and self-care practices. The application includes features such as mood tracking, journaling, grounding exercises, community chat, baby sleep monitoring, and daily reflections.
+
+3. USE LICENSE
+Night Nest grants you a limited license to use the application for personal, non-commercial purposes. You agree not to:
+- Reproduce, duplicate, copy, sell, or resell access
+- Transfer or assign rights to anyone else
+- Attempt to decompile or reverse engineer the software
+- Use the service for any illegal purposes
+- Harass, abuse, or harm others through the platform
+- Upload inappropriate, offensive, or illegal content
+
+4. LIMITATION OF LIABILITY
+Night Nest is provided on an "as is" basis. To the maximum extent permitted by law, Night Nest disclaims all warranties regarding the service. Night Nest shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising out of your use of the service.
+
+5. INDEMNIFICATION
+You agree to indemnify and hold harmless Night Nest, its owners, and operators from any claims, damages, or losses arising from your use of the service or violation of these terms.
+
+6. CHANGES TO TERMS
+Night Nest reserves the right to modify these terms at any time. Your continued use of the service after changes constitutes acceptance of the new terms.
+
+7. GOVERNING LAW
+These terms are governed by the laws of the United Kingdom.
+
+8. CONTACT
+For questions about these terms, please contact: hello@thenightnest.co.uk

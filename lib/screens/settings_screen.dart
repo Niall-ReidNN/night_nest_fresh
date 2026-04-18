@@ -170,6 +170,250 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _createFamily() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Error: User not authenticated')),
+      );
+      return;
+    }
+
+    // Generate a 6-digit numeric code
+    final code = (100000 + (DateTime.now().millisecondsSinceEpoch % 900000)).toString();
+    
+    try {
+      // Save to Firestore
+      await FirebaseFirestore.instance
+          .collection('families')
+          .doc(code)
+          .set({
+            'code': code,
+            'memberIds': [uid],
+            'babyName': 'Our Baby',
+            'createdAt': FieldValue.serverTimestamp(),
+            'createdBy': uid,
+          });
+
+      // Save family code to user's profile
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .set({'familyCode': code}, SetOptions(merge: true));
+
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Family Code Created'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Share this code with your partner:'),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF003A3F),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    code,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 4,
+                      color: Color(0xFF00E6A8),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Done'),
+              ),
+            ],
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('❌ Family creation error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error creating family code: ${_formatFirebaseError(e)}'),
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
+    }
+  }
+
+  String _formatFirebaseError(dynamic error) {
+    final errorString = error.toString();
+    if (errorString.contains('PERMISSION_DENIED')) {
+      return 'Permission denied. Check Firestore security rules.';
+    } else if (errorString.contains('UNAUTHENTICATED')) {
+      return 'Not authenticated. Please sign in.';
+    } else if (errorString.contains('FAILED_PRECONDITION')) {
+      return 'Firebase not properly initialized.';
+    }
+    return errorString.length > 100 ? '${errorString.substring(0, 100)}...' : errorString;
+  }
+
+  Future<Map<String, dynamic>?> _getUserFamily() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return null;
+
+    try {
+      // Get user's family code from their profile
+      final userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .get();
+
+      final familyCode = userDoc.data()?['familyCode'] as String?;
+      if (familyCode == null) return null;
+
+      // Fetch the family document
+      final familyDoc = await FirebaseFirestore.instance
+          .collection('families')
+          .doc(familyCode)
+          .get();
+
+      if (familyDoc.exists) {
+        return {
+          'code': familyCode,
+          ...familyDoc.data()!,
+        };
+      }
+    } catch (e) {
+      debugPrint('❌ Error fetching family: $e');
+    }
+    return null;
+  }
+
+  Future<void> _joinFamily() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Error: User not authenticated')),
+      );
+      return;
+    }
+
+    final codeController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Join with Code'),
+        content: TextField(
+          controller: codeController,
+          keyboardType: TextInputType.number,
+          maxLength: 6,
+          decoration: const InputDecoration(
+            hintText: 'Enter 6-digit code',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              final code = codeController.text.trim();
+              if (code.length != 6) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Code must be 6 digits')),
+                );
+                return;
+              }
+
+              try {
+                debugPrint('📖 Step 1: Reading family doc with code: $code');
+                final familyDoc = await FirebaseFirestore.instance
+                    .collection('families')
+                    .doc(code)
+                    .get();
+                debugPrint('✅ Step 1 SUCCESS');
+
+                if (!familyDoc.exists) {
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Invalid code - family not found')),
+                    );
+                  }
+                  return;
+                }
+
+                debugPrint('✅ Family exists. Current members: ${familyDoc['memberIds']}');
+
+                // Add user to family
+                final memberIds = List<String>.from(familyDoc['memberIds'] ?? []);
+                if (!memberIds.contains(uid)) {
+                  memberIds.add(uid);
+                  debugPrint('🔄 Step 2: Updating family to add user $uid. New members: $memberIds');
+                  await FirebaseFirestore.instance
+                      .collection('families')
+                      .doc(code)
+                      .update({'memberIds': memberIds});
+                  debugPrint('✅ Step 2 SUCCESS - Family updated');
+                }
+
+                // Save family code to user's profile
+                debugPrint('💾 Step 3: Saving family code to user profile');
+                await FirebaseFirestore.instance
+                    .collection('users')
+                    .doc(uid)
+                    .set({'familyCode': code}, SetOptions(merge: true));
+                debugPrint('✅ Step 3 SUCCESS - User profile updated');
+
+                if (mounted) {
+                  Navigator.pop(ctx);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('✅ Joined family successfully!')),
+                  );
+                }
+              } catch (e) {
+                final errorStr = e.toString();
+                debugPrint('❌ ERROR: $errorStr');
+                
+                // Try to identify which step failed
+                if (errorStr.contains('Step 1') || errorStr.contains('Reading')) {
+                  debugPrint('FAILED AT: Reading family document');
+                } else if (errorStr.contains('Step 2') || errorStr.contains('Updating')) {
+                  debugPrint('FAILED AT: Updating family memberIds');
+                } else if (errorStr.contains('Step 3') || errorStr.contains('profile')) {
+                  debugPrint('FAILED AT: Saving to user profile');
+                }
+                
+                String userMessage = _formatFirebaseError(e);
+                if (errorStr.contains('PERMISSION_DENIED')) {
+                  userMessage += ' (Check Firestore rules - rules may not have deployed)';
+                }
+                
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Error: $userMessage'),
+                      duration: const Duration(seconds: 6),
+                    ),
+                  );
+                }
+              }
+            },
+            child: const Text('Join'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -374,6 +618,146 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ],
                       ),
                     ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Family & Partners Section
+            Card(
+              elevation: 4,
+              color: Colors.white.withOpacity(0.1),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color: const Color(0xFFFF69B4).withOpacity(0.3),
+                  width: 1,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Family & Partners 👨‍👩‍👧',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Share a unique code with your partner to sync feeds, sleep, and nappy changes',
+                      style: TextStyle(fontSize: 14, color: Colors.white70),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton.icon(
+                      onPressed: _createFamily,
+                      icon: const Icon(Icons.add),
+                      label: const Text('Create Family Code'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFFF69B4),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton.icon(
+                      onPressed: _joinFamily,
+                      icon: const Icon(Icons.login),
+                      label: const Text('Join with Code'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF4B0082),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Family Display
+                    FutureBuilder<Map<String, dynamic>?>(
+                      future: _getUserFamily(),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return const Center(child: CircularProgressIndicator());
+                        }
+
+                        if (snapshot.hasData && snapshot.data != null) {
+                          final family = snapshot.data!;
+                          final memberCount = (family['memberIds'] as List).length;
+                          final babyName = family['babyName'] ?? 'Our Baby';
+                          final code = family['code'] as String;
+
+                          return Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF00E6A8).withOpacity(0.1),
+                              border: Border.all(color: const Color(0xFF00E6A8), width: 1),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(Icons.check_circle, color: Color(0xFF00E6A8)),
+                                    const SizedBox(width: 8),
+                                    const Text(
+                                      'Family Connected ✅',
+                                      style: TextStyle(
+                                        color: Color(0xFF00E6A8),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  'Baby: $babyName',
+                                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Family Code: $code',
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 12,
+                                    fontFamily: 'monospace',
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Members: $memberCount',
+                                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+
+                        return Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.05),
+                            border: Border.all(color: Colors.white24, width: 1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Text(
+                            'No family yet. Create or join one above.',
+                            style: TextStyle(color: Colors.white70, fontSize: 12),
+                          ),
+                        );
+                      },
+                    ),
                   ],
                 ),
               ),

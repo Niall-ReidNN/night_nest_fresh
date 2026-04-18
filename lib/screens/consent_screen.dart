@@ -1,16 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart';
 
 const _consentKey = 'nightnest_consent_v1';
 const _usernameKey = 'nightnest_username_v1';
-const _eulaLocalPath = '';
-const _termsLocalPath = '';
-const _privacyLocalPath = '';
-const _eulaAsset = 'assets/docs/EULA 2025.pdf';
-const _termsAsset = 'assets/docs/Terms Of Service 2025.pdf';
-const _privacyAsset = 'assets/docs/Privacy Policy 2025.pdf';
 
 class ConsentScreen extends StatefulWidget {
   const ConsentScreen({super.key});
@@ -29,6 +22,44 @@ class _ConsentScreenState extends State<ConsentScreen> {
   void dispose() {
     _usernameController.dispose();
     super.dispose();
+  }
+
+  Future<String> _loadLegalDocument(String assetPath) async {
+    try {
+      return await rootBundle.loadString(assetPath);
+    } catch (e) {
+      return 'Unable to load document: $e';
+    }
+  }
+
+  void _showDocument(String title, String assetPath) {
+    showDialog(
+      context: context,
+      builder: (context) => FutureBuilder<String>(
+        future: _loadLegalDocument(assetPath),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return AlertDialog(
+              title: Text(title),
+              content: const Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          return AlertDialog(
+            title: Text(title),
+            content: SingleChildScrollView(
+              child: SelectableText(snapshot.data ?? 'Unable to load document'),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Close'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   void _continue() {
@@ -63,78 +94,6 @@ class _ConsentScreenState extends State<ConsentScreen> {
     await prefs.remove(_usernameKey);
     // Navigate directly to main screen
     if (mounted) Navigator.pushReplacementNamed(context, '/main');
-  }
-
-  Future<void> _openLocalDocument(BuildContext context, String path) async {
-    try {
-      final uri = Uri.file(path);
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri);
-        return;
-      }
-    } catch (_) {
-      // fallthrough to fallback
-    }
-
-    // If the state is no longer mounted, abort showing UI
-    if (!mounted) return;
-
-    // Fallback: show a dialog on the next frame with the path and allow copying it to clipboard.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Open document'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Could not open the file automatically.'),
-              const SizedBox(height: 8),
-              SelectableText(path),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Clipboard.setData(ClipboardData(text: path));
-                Navigator.of(context).pop();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Path copied to clipboard')),
-                );
-              },
-              child: const Text('Copy path'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Close'),
-            ),
-          ],
-        ),
-      );
-    });
-  }
-
-  Future<void> _openAssetOrLocal(
-    BuildContext context,
-    String assetPath,
-    String localPath,
-  ) async {
-    try {
-      // Resolve the asset URL relative to the app base (works on web and mobile/desktop served via http)
-      final assetUri = Uri.base.resolve(assetPath);
-      if (await canLaunchUrl(assetUri)) {
-        await launchUrl(assetUri, mode: LaunchMode.externalApplication);
-        return;
-      }
-    } catch (_) {
-      // fallthrough to local/open fallback
-    }
-
-    // If embedded asset couldn't be opened, try the original local file path (desktop case)
-    if (!mounted) return;
-    // ignore: use_build_context_synchronously
-    await _openLocalDocument(context, localPath);
   }
 
   @override
@@ -196,6 +155,49 @@ class _ConsentScreenState extends State<ConsentScreen> {
               ),
             ),
             const SizedBox(height: 12),
+            // Document viewing section
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.blue.shade50,
+                border: Border.all(color: Colors.blue.shade200),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Review Our Documents:',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  ElevatedButton.icon(
+                    icon: const Icon(Icons.description),
+                    label: const Text('EULA'),
+                    onPressed: () {
+                      _showDocument('End User License Agreement', 'assets/legal/eula.txt');
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  ElevatedButton.icon(
+                    icon: const Icon(Icons.description),
+                    label: const Text('Privacy Policy'),
+                    onPressed: () {
+                      _showDocument('Privacy Policy', 'assets/legal/privacy_policy.txt');
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  ElevatedButton.icon(
+                    icon: const Icon(Icons.description),
+                    label: const Text('Terms of Service'),
+                    onPressed: () {
+                      _showDocument('Terms of Service', 'assets/legal/terms_of_service.txt');
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
@@ -218,89 +220,6 @@ class _ConsentScreenState extends State<ConsentScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            Center(
-              child: TextButton(
-                onPressed: () {
-                  // Show EULA / Privacy details with direct-open buttons for attached PDFs
-                  showDialog(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      title: const Text('EULA & Terms of Service'),
-                      content: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'You can open the local copies of the EULA and Terms supplied with the app.',
-                            ),
-                            const SizedBox(height: 12),
-                            ElevatedButton(
-                              onPressed: () async {
-                                await _openAssetOrLocal(
-                                  context,
-                                  _eulaAsset,
-                                  _eulaLocalPath,
-                                );
-                              },
-                              child: const Text('Open embedded EULA'),
-                            ),
-                            const SizedBox(height: 8),
-                            ElevatedButton(
-                              onPressed: () async {
-                                await _openAssetOrLocal(
-                                  context,
-                                  _termsAsset,
-                                  _termsLocalPath,
-                                );
-                              },
-                              child: const Text(
-                                'Open embedded Terms of Service',
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            ElevatedButton(
-                              onPressed: () async {
-                                await _openAssetOrLocal(
-                                  context,
-                                  _privacyAsset,
-                                  _privacyLocalPath,
-                                );
-                              },
-                              child: const Text('Open embedded Privacy Policy'),
-                            ),
-                            const SizedBox(height: 12),
-                            const Text(
-                              'If opening fails (for example on web), copy the file path below and open it manually on your machine:',
-                            ),
-                            const SizedBox(height: 8),
-                            SelectableText('asset: $_eulaAsset'),
-                            const SizedBox(height: 6),
-                            SelectableText('asset: $_termsAsset'),
-                            const SizedBox(height: 6),
-                            SelectableText('asset: $_privacyAsset'),
-                            const SizedBox(height: 12),
-                            const Text('Local source paths (if available):'),
-                            const SizedBox(height: 8),
-                            SelectableText(_eulaLocalPath),
-                            const SizedBox(height: 6),
-                            SelectableText(_termsLocalPath),
-                            const SizedBox(height: 6),
-                            SelectableText(_privacyLocalPath),
-                          ],
-                        ),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: const Text('Close'),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-                child: const Text('View EULA / Privacy Policy'),
-              ),
-            ),
           ],
         ),
       ),

@@ -34,6 +34,8 @@ flutter:
   assets:
     # Include all images in the images folder so you can drop in a new logo without editing this file
     - assets/images/
+    # Include all legal documents (EULA, Privacy Policy, Terms of Service)
+    - assets/legal/
     # Include all docs so consent screen can open embedded PDFs
     - assets/docs/
     # Audio files excluded to reduce APK size - consider streaming or on-demand download

@@ -1,0 +1,66 @@
+NIGHT NEST - PRIVACY POLICY
+
+Effective Date: February 2025
+
+1. INTRODUCTION
+Night Nest ("we", "us", "our", or "Company") values your privacy. This Privacy Policy explains how we collect, use, protect, and share your information when you use our emotional support application.
+
+2. INFORMATION WE COLLECT
+- Account Information: Username and authentication credentials
+- Usage Data: Sleep records, mood entries, journal entries, reflections, and usage patterns
+- Device Information: Device type, operating system, and app version
+- Location Data: We do not collect precise location data
+- Communication Data: Messages sent through community chat features
+
+3. HOW WE USE YOUR INFORMATION
+Your information is used to:
+- Provide and improve the Night Nest service
+- Personalize your experience
+- Process transactions and send confirmations
+- Send important notices and updates
+- Respond to your inquiries
+- Analyze trends and usage patterns
+- Detect and prevent fraudulent activity
+
+4. DATA STORAGE AND SECURITY
+- Your data is stored securely using Firebase and local storage
+- We use industry-standard encryption and security measures
+- We implement appropriate technical and organizational safeguards
+- However, no internet transmission is completely secure or error-free
+
+5. DATA RETENTION
+- Your account data is retained as long as your account is active
+- You can request deletion of your account and associated data
+- Some anonymized data may be retained for analytics purposes
+
+6. THIRD-PARTY DISCLOSURE
+We do not sell, trade, or transfer your personal information to third parties WITHOUT your consent, except:
+- To service providers who assist us in operating the app
+- To comply with legal obligations
+- To protect our rights and safety
+
+7. THIRD-PARTY SERVICES
+Night Nest uses:
+- Firebase (by Google) for authentication and data storage
+- Analytics services to understand usage patterns
+- Notification services for optional reminders
+
+These services have their own privacy policies. We recommend reviewing them.
+
+8. YOUR RIGHTS
+You have the right to:
+- Access your personal data
+- Request correction of inaccurate data
+- Request deletion of your data
+- Opt-out of certain data processing
+- Data portability in a standard format
+
+9. CHILDREN'S PRIVACY
+Night Nest is intended for adults. We do not knowingly collect information from children under 13. If we become aware of such collection, we will delete it immediately.
+
+10. CHANGES TO THIS POLICY
+We may update this Privacy Policy periodically. We will notify you of significant changes via email or app notification.
+
+11. CONTACT US
+For privacy concerns or to exercise your rights, contact: hello@thenightnest.co.uk
+Data Protection Officer enquiries welcome.

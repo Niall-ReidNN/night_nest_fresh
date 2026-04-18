@@ -1,0 +1,30 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Allow authenticated users to read and write their own user documents
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      
+      match /{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // Families collection - allow authenticated users to access family data and sub-collections
+    match /families/{familyCode} {
+      allow read, write: if request.auth != null;
+      
+      // Explicitly allow sub-collections for sleep_schedule and nappy_changes
+      match /{document=**} {
+        allow read, write: if request.auth != null;
+      }
+    }
+
+    // Default deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,63 @@
+NIGHT NEST - END USER LICENSE AGREEMENT (EULA)
+
+Effective Date: February 2025
+
+1. GRANT OF LICENSE
+Night Nest grants you a personal, non-exclusive, non-transferable, revocable license to use Night Nest on devices you own or control. You may not share, sell, or transfer this license to others.
+
+2. RESTRICTIONS
+You agree not to:
+- Copy, modify, or create derivative works of Night Nest
+- Reverse engineer, decompile, or disassemble Night Nest
+- Rent, lease, or lend Night Nest
+- Use Night Nest for commercial purposes without written consent
+- Remove or alter any proprietary notices or labels
+- Use Night Nest in any way that violates applicable laws
+- Distribute Night Nest without authorization
+
+3. INTELLECTUAL PROPERTY
+Night Nest and all its content are protected by copyright, trademark, and other intellectual property laws. All rights are reserved. The Night Nest name, logo, and branding are trademarks of Night Nest.
+
+4. USER CONTENT
+- You retain ownership of content you create (journal entries, reflections, etc.)
+- You grant Night Nest a license to use your content to provide the service
+- Night Nest may use anonymized data for analytics and service improvement
+- You are responsible for ensuring your content doesn't violate any laws
+
+5. SUPPORT
+Night Nest provides support on an "as-is" basis. While we strive to maintain the service, we do not guarantee:
+- Continuous, uninterrupted access
+- Absence of errors or defects
+- That functionality meets your requirements
+- Data will never be lost or corrupted
+
+6. WARRANTY DISCLAIMER
+NIGHT NEST IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. WE DISCLAIM ALL WARRANTIES, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+7. LIMITATION OF LIABILITY
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, NIGHT NEST SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING LOST PROFITS, EVEN IF ADVISED OF SUCH LIABILITY.
+
+8. MEDICAL DISCLAIMER
+Night Nest is NOT a medical device. It does not provide medical diagnoses, treatment plans, or professional therapy. If you need medical or mental health support, please consult qualified healthcare professionals. In case of emergency, contact emergency services immediately.
+
+9. UPDATES AND MODIFICATIONS
+Night Nest reserves the right to:
+- Modify, update, or discontinue the service
+- Change the service features or functionality
+- Update this EULA at any time
+
+Your continued use after updates constitutes acceptance of changes.
+
+10. TERMINATION
+Your license terminates immediately if you violate any term of this EULA. Upon termination, you must cease using Night Nest and delete all copies.
+
+11. GOVERNING LAW
+This EULA is governed by the laws of the United Kingdom, without regard to its conflict of law provisions.
+
+12. ENTIRE AGREEMENT
+This EULA, together with the Privacy Policy, constitutes the entire agreement between you and Night Nest regarding your use of the application.
+
+13. CONTACT
+For questions about this EULA, contact: hello@thenightnest.co.uk
+
+By accessing Night Nest, you acknowledge that you have read, understood, and agree to be bound by all terms of this EULA.
