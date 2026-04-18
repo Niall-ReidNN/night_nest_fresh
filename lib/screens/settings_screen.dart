@@ -24,17 +24,65 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _notificationsEnabled = false;
   int _notificationHour = 21; // 9 PM default
   int _notificationMinute = 0;
+  Map<String, dynamic>? _familyData;
 
   @override
   void initState() {
     super.initState();
     _loadSettings();
+    _loadFamilyStatus();
+  }
+
+  Future<void> _loadFamilyStatus() async {
+    final family = await _getUserFamily();
+    setState(() {
+      _familyData = family;
+    });
   }
 
   @override
   void dispose() {
     _usernameController.dispose();
     super.dispose();
+  }
+
+  Widget _buildFamilyStatusItem({
+    required IconData icon,
+    required String label,
+    required String value,
+    bool isCode = false,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, color: const Color(0xFF00E6A8), size: 20),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontFamily: isCode ? 'monospace' : null,
+                  fontWeight: isCode ? FontWeight.bold : null,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   Future<void> _loadSettings() async {
@@ -436,6 +484,130 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            // Family Connection Status Card - Prominent at top
+            if (_familyData != null)
+              Card(
+                elevation: 8,
+                color: const Color(0xFF00E6A8).withOpacity(0.15),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: const BorderSide(
+                    color: Color(0xFF00E6A8),
+                    width: 2,
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF00E6A8),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(
+                              Icons.check_circle,
+                              color: Colors.white,
+                              size: 24,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          const Expanded(
+                            child: Text(
+                              'Family Connected ✅',
+                              style: TextStyle(
+                                color: Color(0xFF00E6A8),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      _buildFamilyStatusItem(
+                        icon: Icons.child_care,
+                        label: 'Baby',
+                        value: _familyData!['babyName'] ?? 'Our Baby',
+                      ),
+                      const SizedBox(height: 12),
+                      _buildFamilyStatusItem(
+                        icon: Icons.people,
+                        label: 'Members',
+                        value: '${(_familyData!['memberIds'] as List).length} connected',
+                      ),
+                      const SizedBox(height: 12),
+                      _buildFamilyStatusItem(
+                        icon: Icons.vpn_key,
+                        label: 'Code',
+                        value: _familyData!['code'] as String,
+                        isCode: true,
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else
+              Card(
+                elevation: 4,
+                color: Colors.white.withOpacity(0.05),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(
+                    color: Colors.white.withOpacity(0.2),
+                    width: 1,
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(
+                          Icons.person_add,
+                          color: Colors.white70,
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'No Family Connected',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'Create or join one below',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            const SizedBox(height: 24),
+
             // Username Section
             Card(
               elevation: 4,
@@ -683,80 +855,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     const SizedBox(height: 16),
                     // Family Display
-                    FutureBuilder<Map<String, dynamic>?>(
-                      future: _getUserFamily(),
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
-                          return const Center(child: CircularProgressIndicator());
-                        }
-
-                        if (snapshot.hasData && snapshot.data != null) {
-                          final family = snapshot.data!;
-                          final memberCount = (family['memberIds'] as List).length;
-                          final babyName = family['babyName'] ?? 'Our Baby';
-                          final code = family['code'] as String;
-
-                          return Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF00E6A8).withOpacity(0.1),
-                              border: Border.all(color: const Color(0xFF00E6A8), width: 1),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    const Icon(Icons.check_circle, color: Color(0xFF00E6A8)),
-                                    const SizedBox(width: 8),
-                                    const Text(
-                                      'Family Connected ✅',
-                                      style: TextStyle(
-                                        color: Color(0xFF00E6A8),
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  'Baby: $babyName',
-                                  style: const TextStyle(color: Colors.white, fontSize: 14),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'Family Code: $code',
-                                  style: const TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 12,
-                                    fontFamily: 'monospace',
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'Members: $memberCount',
-                                  style: const TextStyle(color: Colors.white70, fontSize: 12),
-                                ),
-                              ],
-                            ),
-                          );
-                        }
-
-                        return Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.05),
-                            border: Border.all(color: Colors.white24, width: 1),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Text(
-                            'No family yet. Create or join one above.',
-                            style: TextStyle(color: Colors.white70, fontSize: 12),
-                          ),
-                        );
-                      },
+                    const Text(
+                      'Share your family code with your partner above',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.white70,
+                        fontStyle: FontStyle.italic,
+                      ),
                     ),
                   ],
                 ),
