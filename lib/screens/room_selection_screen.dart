@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'chat_screen.dart';
 
 class RoomSelectionScreen extends StatefulWidget {
