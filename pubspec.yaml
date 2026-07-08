@@ -3,7 +3,7 @@ description: "An emotional support tool for parents with calming features, mood 
 
 publish_to: 'none' # This keeps your app private
 
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.9.2
