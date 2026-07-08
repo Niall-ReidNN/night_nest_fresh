@@ -29,8 +29,12 @@ class InputValidator {
   static bool isValidAmount(String? input) {
     if (input == null || input.isEmpty) return true;
     
-    // Allow: numbers, units (ml, min, sides), common phrases
-    final allowedPattern = RegExp(r'^[\w\s\-\.(),/]+$');
+    // Max length check to prevent DoS
+    if (input.length > 100) return false;
+    
+    // More specific pattern: numbers + units (ml, min, cc, oz, sides) + optional descriptive text
+    // Allow letters, numbers, spaces, hyphens, periods, commas, slashes
+    final allowedPattern = RegExp(r'^[a-zA-Z0-9\s\-.,/()]+$');
     return allowedPattern.hasMatch(input) && isValidNote(input);
   }
 

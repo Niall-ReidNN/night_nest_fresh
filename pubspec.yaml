@@ -23,6 +23,10 @@ dependencies:
   flutter_local_notifications: ^20.0.0
   timezone: ^0.10.1
   intl: ^0.20.2
+  flutter_dotenv: ^5.1.0
+  flutter_secure_storage: ^9.0.0
+  uuid: ^4.0.0
+  http: ^1.2.0
 
 dev_dependencies:
   flutter_test:

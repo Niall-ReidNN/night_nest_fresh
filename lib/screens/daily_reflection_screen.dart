@@ -5,6 +5,7 @@ import 'dart:convert';
 import '../models/journal_entry.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../services/notion_service.dart';
 
 class DailyReflectionScreen extends StatefulWidget {
   const DailyReflectionScreen({super.key});
@@ -126,15 +127,37 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
     List<JournalEntry> entries = [];
     if (raw != null) {
       try {
-        final list = json.decode(raw) as List<dynamic>;
-        entries = list.map((e) => JournalEntry.fromJson(e as Map<String, dynamic>)).toList();
+        final decoded = json.decode(raw);
+        if (decoded is List<dynamic>) {
+          for (final item in decoded) {
+            try {
+              if (item is Map<String, dynamic>) {
+                entries.add(JournalEntry.fromJson(item));
+              }
+            } catch (itemError) {
+              debugPrint('Skipped invalid reflection entry: $itemError');
+            }
+          }
+        }
         // Remove today's entry if it exists
         entries.removeWhere((e) => e.timestamp.toIso8601String().substring(0, 10) == today);
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('Error parsing reflection entries: $e');
+      }
     }
     // Add the new entry
     entries.add(journalEntry);
     await prefs.setString('journal_entries_v1', json.encode(entries.map((e) => e.toJson()).toList()));
+
+    // Fire-and-forget Notion sync
+    final moodLabelForNotion = _getMoodLabelForTracker(_moodValue.toInt());
+    NotionService().addReflection(
+      date: today,
+      moodValue: _moodValue,
+      moodLabel: moodLabelForNotion,
+      reflection: _reflectionController.text,
+      intention: _intentionController.text,
+    ).ignore();
 
     if (mounted) {
       setState(() => _isSaved = true);

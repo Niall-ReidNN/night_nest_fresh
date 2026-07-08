@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:uuid/uuid.dart';
 import '../models/nappy_change.dart';
+import '../services/notion_service.dart';
 
 class NappyChangeScreen extends StatefulWidget {
   const NappyChangeScreen({super.key});
@@ -114,6 +115,8 @@ class _NappyChangeScreenState extends State<NappyChangeScreen> {
               .collection('nappy_changes');
       
       await collection.doc(change.id).set(changeData);
+      // Fire-and-forget Notion sync
+      NotionService().addNappyChange(change).ignore();
 
       _selectedTypes.clear();
       _notesController.clear();

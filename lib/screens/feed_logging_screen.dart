@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:convert';
@@ -7,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../models/feed_entry.dart';
 import '../utils/input_validator.dart';
+import '../services/notion_service.dart';
 
 class FeedLoggingScreen extends StatefulWidget {
   const FeedLoggingScreen({super.key});
@@ -100,34 +102,70 @@ class _FeedLoggingScreenState extends State<FeedLoggingScreen> {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('feed_entries_v1');
     if (raw == null) {
-      debugPrint('[FEEDS] No local entries found');
+      if (kDebugMode) {
+        debugPrint('[FEEDS] No local entries found');
+      }
       return;
     }
 
     try {
-      final list = json.decode(raw) as List<dynamic>;
-      debugPrint('[FEEDS] Loaded ${list.length} entries from local storage');
+      final decoded = json.decode(raw);
+      if (decoded is! List<dynamic>) {
+        debugPrint('[FEEDS] Feed data is not a list, skipping');
+        return;
+      }
+      
+      final list = decoded;
+      if (kDebugMode) {
+        debugPrint('[FEEDS] Loaded ${list.length} entries from local storage');
+      }
+      
       setState(() {
         _feeds.clear();
-        for (var item in list) {
-          final feed = FeedEntry.fromJson(item as Map<String, dynamic>);
-          _feeds.add(feed);
+        for (final item in list) {
+          try {
+            if (item is Map<String, dynamic>) {
+              final feed = FeedEntry.fromJson(item);
+              _feeds.add(feed);
+            }
+          } catch (itemError) {
+            if (kDebugMode) {
+              debugPrint('[FEEDS] Skipped invalid entry: $itemError');
+            }
+          }
         }
         _feeds.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       });
     } catch (e) {
       debugPrint('[FEEDS] Error decoding local entries: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to load feed data: $e'),
+            backgroundColor: Colors.red.shade600,
+          )
+        );
+      }
     }
   }
 
   Future<void> _saveFeedToLocalStorage(FeedEntry feed) async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('feed_entries_v1');
-    final list = raw != null ? json.decode(raw) as List<dynamic> : [];
+    
+    try {
+      final list = raw != null 
+        ? (json.decode(raw) is List<dynamic> ? List.from(json.decode(raw) as List<dynamic>) : [])
+        : [];
 
-    list.add(feed.toJson());
-    await prefs.setString('feed_entries_v1', json.encode(list));
-    debugPrint('[FEEDS] Saved feed to local storage');
+      list.add(feed.toJson());
+      await prefs.setString('feed_entries_v1', json.encode(list));
+      if (kDebugMode) {
+        debugPrint('[FEEDS] Saved feed to local storage');
+      }
+    } catch (e) {
+      debugPrint('[FEEDS] Error saving feed to local storage: $e');
+    }
   }
 
   Future<void> _saveFeedToFirestore(FeedEntry feed) async {
@@ -202,6 +240,8 @@ class _FeedLoggingScreenState extends State<FeedLoggingScreen> {
 
       await _saveFeedToLocalStorage(feed);
       await _saveFeedToFirestore(feed);
+      // Fire-and-forget Notion sync
+      NotionService().addFeedEntry(feed).ignore();
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

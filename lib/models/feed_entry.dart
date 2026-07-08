@@ -50,7 +50,7 @@ class FeedEntry {
 
   String get summary {
     final typeStr = displayType;
-    final amountStr = displayAmount.isNotEmpty ? ' • ${displayAmount}' : '';
+    final amountStr = displayAmount.isNotEmpty ? ' • $displayAmount' : '';
     return '$typeStr$amountStr';
   }
 

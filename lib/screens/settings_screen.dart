@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/notification_service.dart';
+import '../services/notion_service.dart';
 
 const _usernameKey = 'nightnest_username_v1';
 const _audioPreferenceKey = 'nightnest_audio_enabled_v1';
@@ -26,6 +28,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   int _notificationMinute = 0;
   Map<String, dynamic>? _familyData;
 
+  // Notion
+  final TextEditingController _notionTokenController = TextEditingController();
+  final TextEditingController _notionDbIdController = TextEditingController();
+  bool _isSyncingNotion = false;
+  String? _notionTestResult;
+  bool _notionTestSuccess = false;
+
   @override
   void initState() {
     super.initState();
@@ -43,6 +52,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void dispose() {
     _usernameController.dispose();
+    _notionTokenController.dispose();
+    _notionDbIdController.dispose();
     super.dispose();
   }
 
@@ -129,6 +140,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _notificationMinute = prefs.getInt(_notificationMinuteKey) ?? 0;
       _isLoading = false;
     });
+
+    // Load Notion credentials (always from local storage)
+    final notionService = NotionService();
+    _notionTokenController.text = await notionService.getToken() ?? '';
+    _notionDbIdController.text = await notionService.getDatabaseId() ?? '';
   }
 
   Future<void> _scheduleNotifications() async {
@@ -217,6 +233,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }
     }
   }
+
+  // ─── Notion ───────────────────────────────────────────────────────────────
+
+  Future<void> _saveNotionCredentials() async {
+    final token = _notionTokenController.text.trim();
+    final dbId = _notionDbIdController.text.trim();
+    await NotionService().saveCredentials(token: token, databaseId: dbId);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Notion credentials saved')),
+      );
+    }
+  }
+
+  Future<void> _testNotionConnection() async {
+    setState(() {
+      _isSyncingNotion = true;
+      _notionTestResult = null;
+    });
+    final result = await NotionService().testConnection();
+    if (mounted) {
+      setState(() {
+        _isSyncingNotion = false;
+        _notionTestResult = result['message'] as String?;
+        _notionTestSuccess = result['success'] == true;
+      });
+    }
+  }
+
+  // ─── Family ───────────────────────────────────────────────────────────────
 
   Future<void> _createFamily() async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -876,6 +922,229 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             ),
+
+            // Children Profiles Section
+            Card(
+              color: Colors.white.withOpacity(0.1),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Children 👶',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Manage profiles for your children and track each one separately',
+                      style: TextStyle(fontSize: 14, color: Colors.white70),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton.icon(
+                      onPressed: () => Navigator.pushNamed(context, '/children'),
+                      icon: const Icon(Icons.child_care),
+                      label: const Text('Manage Child Profiles'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF00E6A8),
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Notion Sync Section
+            Card(
+              elevation: 4,
+              color: Colors.white.withOpacity(0.1),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color: const Color(0xFF8B5CF6).withOpacity(0.5),
+                  width: 1,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Notion Sync 📓',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Automatically push journals, feeds, sleep, nappy changes, and reflections to a Notion database.',
+                      style: TextStyle(fontSize: 14, color: Colors.white70),
+                    ),
+                    const SizedBox(height: 12),
+                    // Setup link
+                    GestureDetector(
+                      onTap: () async {
+                        const url = 'https://www.notion.so/my-integrations';
+                        final uri = Uri.parse(url);
+                        if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Could not open notion.so/my-integrations'),
+                              ),
+                            );
+                          }
+                        }
+                      },
+                      child: const Text(
+                        '📋 View setup instructions',
+                        style: TextStyle(
+                          color: Color(0xFF8B5CF6),
+                          decoration: TextDecoration.underline,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Token field
+                    TextField(
+                      controller: _notionTokenController,
+                      obscureText: true,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: InputDecoration(
+                        labelText: 'Integration Token',
+                        labelStyle: const TextStyle(color: Colors.white70),
+                        hintText: 'secret_...',
+                        hintStyle: const TextStyle(color: Colors.white38),
+                        prefixIcon: const Icon(Icons.key, color: Color(0xFF8B5CF6)),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.white38),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFF8B5CF6), width: 2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    // Database ID field
+                    TextField(
+                      controller: _notionDbIdController,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: InputDecoration(
+                        labelText: 'Database ID',
+                        labelStyle: const TextStyle(color: Colors.white70),
+                        hintText: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+                        hintStyle: const TextStyle(color: Colors.white38),
+                        prefixIcon: const Icon(Icons.storage, color: Color(0xFF8B5CF6)),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.white38),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFF8B5CF6), width: 2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    // Save credentials button
+                    ElevatedButton.icon(
+                      onPressed: _saveNotionCredentials,
+                      icon: const Icon(Icons.save),
+                      label: const Text('Save Credentials'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF8B5CF6),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    // Test connection button
+                    ElevatedButton.icon(
+                      onPressed: _isSyncingNotion ? null : _testNotionConnection,
+                      icon: _isSyncingNotion
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(Icons.wifi_tethering),
+                      label: const Text('Test Connection'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white.withOpacity(0.15),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                    if (_notionTestResult != null) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: (_notionTestSuccess
+                                  ? const Color(0xFF00E6A8)
+                                  : Colors.red.shade400)
+                              .withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: _notionTestSuccess
+                                ? const Color(0xFF00E6A8)
+                                : Colors.red.shade400,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              _notionTestSuccess ? Icons.check_circle : Icons.error,
+                              color: _notionTestSuccess
+                                  ? const Color(0xFF00E6A8)
+                                  : Colors.red.shade400,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _notionTestResult!,
+                                style: TextStyle(
+                                  color: _notionTestSuccess
+                                      ? const Color(0xFF00E6A8)
+                                      : Colors.red.shade300,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
 
             // App Information Section
             Card(

@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../services/notion_service.dart';
 
 class JournalScreen extends StatefulWidget {
   const JournalScreen({super.key});
@@ -81,17 +82,33 @@ class _JournalScreenState extends State<JournalScreen> {
     final raw = prefs.getString(_prefsKey);
     if (raw == null) return;
     try {
-      final list = json.decode(raw) as List<dynamic>;
+      final decoded = json.decode(raw);
+      if (decoded is! List<dynamic>) {
+        debugPrint('⚠️ Journal data is not a list, skipping');
+        return;
+      }
+      
+      final list = decoded;
       setState(() {
         entries.clear();
-        entries.addAll(
-          list
-              .map((e) => JournalEntry.fromJson(e as Map<String, dynamic>))
-              .toList(),
-        );
+        for (final item in list) {
+          try {
+            if (item is Map<String, dynamic>) {
+              final entry = JournalEntry.fromJson(item);
+              entries.add(entry);
+            }
+          } catch (itemError) {
+            debugPrint('⚠️ Skipped invalid journal entry: $itemError');
+          }
+        }
       });
-    } catch (_) {
-      // ignore parse errors
+    } catch (e) {
+      debugPrint('⚠️ Failed to decode journal entries: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to load journal entries. Please try again.'))
+        );
+      }
     }
   }
 
@@ -130,6 +147,8 @@ class _JournalScreenState extends State<JournalScreen> {
             debugPrint('⚠️ Firestore write failed: $e');
           }
         }
+        // Fire-and-forget Notion sync
+        NotionService().addJournalEntry(entries.last).ignore();
         if (mounted) {
           ScaffoldMessenger.of(
             context,

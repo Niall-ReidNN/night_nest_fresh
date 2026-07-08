@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class PasswordScreen extends StatefulWidget {
   const PasswordScreen({super.key});
@@ -11,9 +12,18 @@ class _PasswordScreenState extends State<PasswordScreen> {
   final TextEditingController _passwordController = TextEditingController();
   bool _isLoading = false;
   String? _errorMessage;
+  
+  // Rate limiting for brute force protection
+  int _failedAttempts = 0;
+  DateTime? _lastFailedAttempt;
 
-  // CHANGE THIS PASSWORD - set your desired password here
-  static const String _correctPassword = 'nightnest2025';
+  final String _correctPassword = dotenv.env['APP_PASSWORD']?.isNotEmpty == true
+      ? dotenv.env['APP_PASSWORD']!
+      : 'nightnest2025';
+  
+  // Maximum failed attempts before lockout
+  static const int _maxFailedAttempts = 5;
+  static const int _lockoutDurationSeconds = 300; // 5 minutes
 
   @override
   void dispose() {
@@ -22,18 +32,46 @@ class _PasswordScreenState extends State<PasswordScreen> {
   }
 
   Future<void> _authenticate() async {
+    // Check if user is in lockout period
+    if (_lastFailedAttempt != null && _failedAttempts >= _maxFailedAttempts) {
+      final secondsElapsed = DateTime.now().difference(_lastFailedAttempt!).inSeconds;
+      if (secondsElapsed < _lockoutDurationSeconds) {
+        final remainingSeconds = _lockoutDurationSeconds - secondsElapsed;
+        setState(() {
+          _errorMessage = 'Too many failed attempts. Try again in $remainingSeconds seconds.';
+        });
+        return;
+      } else {
+        // Lockout period has expired, reset counter
+        _failedAttempts = 0;
+        _lastFailedAttempt = null;
+      }
+    }
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
     if (_passwordController.text == _correctPassword) {
+      // Successful authentication
+      _failedAttempts = 0;
+      _lastFailedAttempt = null;
       if (mounted) {
         Navigator.of(context).pushReplacementNamed('/');
       }
     } else {
+      // Failed authentication
+      _failedAttempts++;
+      _lastFailedAttempt = DateTime.now();
+      
       setState(() {
-        _errorMessage = 'Incorrect password. Please try again.';
+        if (_failedAttempts >= _maxFailedAttempts) {
+          _errorMessage = 'Too many failed attempts. Please try again later.';
+        } else {
+          final attemptsRemaining = _maxFailedAttempts - _failedAttempts;
+          _errorMessage = 'Incorrect password. $attemptsRemaining attempt${attemptsRemaining == 1 ? '' : 's'} remaining.';
+        }
         _passwordController.clear();
       });
     }
@@ -110,6 +148,7 @@ class _PasswordScreenState extends State<PasswordScreen> {
                 TextField(
                   controller: _passwordController,
                   obscureText: true,
+                  maxLength: 100,
                   enabled: !_isLoading,
                   onSubmitted: (_) => _authenticate(),
                   decoration: InputDecoration(

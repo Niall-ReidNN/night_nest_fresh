@@ -99,13 +99,26 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
       return;
     }
     try {
-      final list = json.decode(raw) as List<dynamic>;
+      final decoded = json.decode(raw);
+      if (decoded is! List<dynamic>) {
+        print('Mood Tracker: Data is not a list, skipping');
+        return;
+      }
+      
+      final list = decoded;
       setState(() {
         _entries.clear();
         _dailyReflections.clear();
-        _entries.addAll(
-          list.map((e) => JournalEntry.fromJson(e as Map<String, dynamic>)),
-        );
+        for (final item in list) {
+          try {
+            if (item is Map<String, dynamic>) {
+              final entry = JournalEntry.fromJson(item);
+              _entries.add(entry);
+            }
+          } catch (itemError) {
+            print('Mood Tracker: Skipped invalid entry: $itemError');
+          }
+        }
       });
       print('Mood Tracker: Loaded ${_entries.length} entries from local storage');
     } catch (e) {

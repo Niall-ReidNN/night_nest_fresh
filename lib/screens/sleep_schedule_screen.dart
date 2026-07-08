@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:uuid/uuid.dart';
 import '../models/sleep_schedule.dart';
 import '../models/nappy_change.dart';
+import '../services/notion_service.dart';
 
 class SleepScheduleScreen extends StatefulWidget {
   const SleepScheduleScreen({super.key});
@@ -157,15 +158,27 @@ class _SleepScheduleScreenState extends State<SleepScheduleScreen> {
     }
 
     try {
-      final list = json.decode(raw) as List<dynamic>;
+      final decoded = json.decode(raw);
+      if (decoded is! List<dynamic>) {
+        debugPrint('[SLEEP] Sleep data is not a list, skipping');
+        return;
+      }
+      
+      final list = decoded;
       debugPrint('[SLEEP] Loaded ${list.length} entries from local storage');
       setState(() {
         _entries.clear();
-        for (var item in list) {
-          final entry = SleepEntry.fromJson(item as Map<String, dynamic>);
-          _entries.add(entry);
-          if (!entry.isCompleted) {
-            _activeEntry = entry;
+        for (final item in list) {
+          try {
+            if (item is Map<String, dynamic>) {
+              final entry = SleepEntry.fromJson(item);
+              _entries.add(entry);
+              if (!entry.isCompleted) {
+                _activeEntry = entry;
+              }
+            }
+          } catch (itemError) {
+            debugPrint('[SLEEP] Skipped invalid entry: $itemError');
           }
         }
         _entries.sort((a, b) => b.startTime.compareTo(a.startTime));
@@ -240,19 +253,30 @@ class _SleepScheduleScreenState extends State<SleepScheduleScreen> {
     // Also save to local storage
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('sleep_entries_v1') ?? '[]';
-    final list = json.decode(raw) as List<dynamic>;
-    final index =
-        list.indexWhere((e) => (e as Map<String, dynamic>)['id'] == entry.id);
+    try {
+      final decoded = json.decode(raw);
+      final list = decoded is List<dynamic> ? List.from(decoded) : [];
+      
+      final index = list.indexWhere((e) {
+        try {
+          return (e as Map<String, dynamic>)['id'] == entry.id;
+        } catch (_) {
+          return false;
+        }
+      });
 
-    if (index >= 0) {
-      list[index] = entry.toJson();
-    } else {
-      list.add(entry.toJson());
+      if (index >= 0) {
+        list[index] = entry.toJson();
+      } else {
+        list.add(entry.toJson());
+      }
+      
+      await prefs.setString('sleep_entries_v1', json.encode(list));
+      debugPrint('[SLEEP] Saved entry: ${entry.type} (${entry.id}), completed=${entry.isCompleted}, time=${entry.startTime}');
+      debugPrint('[SLEEP] Total entries in storage: ${list.length}');
+    } catch (e) {
+      debugPrint('[SLEEP] Error saving to local storage: $e');
     }
-
-    await prefs.setString('sleep_entries_v1', json.encode(list));
-    debugPrint('[SLEEP] Saved entry: ${entry.type} (${entry.id}), completed=${entry.isCompleted}, time=${entry.startTime}');
-    debugPrint('[SLEEP] Total entries in storage: ${list.length}');
   }
 
   Future<void> _startEntry(String type) async {
@@ -294,6 +318,8 @@ class _SleepScheduleScreenState extends State<SleepScheduleScreen> {
 
     await _saveSleepEntry(completed);
     await _saveActiveEntry(null);
+    // Fire-and-forget Notion sync for completed session
+    NotionService().addSleepEntry(completed).ignore();
     debugPrint('[SLEEP] After end, total entries in memory: ${_entries.length}');
   }
 
@@ -313,6 +339,8 @@ class _SleepScheduleScreenState extends State<SleepScheduleScreen> {
     });
 
     await _saveNappyChange(change);
+    // Fire-and-forget Notion sync
+    NotionService().addNappyChange(change).ignore();
     debugPrint('[NAPPY] Added change: ${types.join(', ')}');
   }
 
@@ -355,13 +383,25 @@ class _SleepScheduleScreenState extends State<SleepScheduleScreen> {
     }
 
     try {
-      final list = json.decode(raw) as List<dynamic>;
+      final decoded = json.decode(raw);
+      if (decoded is! List<dynamic>) {
+        debugPrint('[NAPPY] Data is not a list, skipping');
+        return;
+      }
+      
+      final list = decoded;
       debugPrint('[NAPPY] Loaded ${list.length} changes from local storage');
       setState(() {
         _nappyChanges.clear();
-        for (var item in list) {
-          final change = NappyChange.fromJson(item as Map<String, dynamic>);
-          _nappyChanges.add(change);
+        for (final item in list) {
+          try {
+            if (item is Map<String, dynamic>) {
+              final change = NappyChange.fromJson(item);
+              _nappyChanges.add(change);
+            }
+          } catch (itemError) {
+            debugPrint('[NAPPY] Skipped invalid change: $itemError');
+          }
         }
         _nappyChanges.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       });

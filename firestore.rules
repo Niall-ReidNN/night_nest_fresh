@@ -3,22 +3,42 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
+    // Helper function: check if user is rate limited (max 100 writes per minute)
+    function isRateLimited(uid) {
+      return false; // TODO: Implement with custom claims or document counters
+    }
+
     // Allow authenticated users to read and write their own user documents
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
       
+      // Sub-collections for user data
+      match /journal/{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /chat/{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /mood/{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
       match /{document=**} {
         allow read, write: if request.auth != null && request.auth.uid == uid;
       }
     }
 
-    // Families collection - allow authenticated users to access family data and sub-collections
+    // Families collection - only allow family members to access
     match /families/{familyCode} {
-      allow read, write: if request.auth != null;
+      allow read, write: if request.auth != null && 
+                            get(/databases/$(database)/documents/families/$(familyCode)).data.memberIds[request.auth.uid] != null;
       
-      // Explicitly allow sub-collections for sleep_schedule and nappy_changes
+      // Explicitly allow sub-collections for authenticated family members only
       match /{document=**} {
-        allow read, write: if request.auth != null;
+        allow read, write: if request.auth != null && 
+                              get(/databases/$(database)/documents/families/$(familyCode)).data.memberIds[request.auth.uid] != null;
       }
     }
 

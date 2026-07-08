@@ -7,9 +7,47 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:669800937615:android:478d6139570cf5b09798fa",
+        "android_client_info": {
+          "package_name": "com.example.night_nest"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDcyZi370iAKPSU9-yKbuFLd4gQUnw83pE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:669800937615:android:6f8975e2313bccc29798fa",
         "android_client_info": {
           "package_name": "com.example.night_nest_fresh"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDcyZi370iAKPSU9-yKbuFLd4gQUnw83pE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:669800937615:android:6387287ccf847f249798fa",
+        "android_client_info": {
+          "package_name": "com.example.nightnest"
         }
       },
       "oauth_client": [],
