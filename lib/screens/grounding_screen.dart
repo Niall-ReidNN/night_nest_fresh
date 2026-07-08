@@ -102,7 +102,7 @@ class GroundingScreen extends StatelessWidget {
               crossAxisCount: crossAxisCount,
               mainAxisSpacing: 12.0,
               crossAxisSpacing: 12.0,
-              childAspectRatio: 1.2,
+              mainAxisExtent: 110,
             ),
             itemCount: items.length,
             itemBuilder: (context, index) {
@@ -154,12 +154,6 @@ class GroundingScreen extends StatelessWidget {
                             fontWeight: FontWeight.w500,
                             height: 1.3,
                           ),
-                        ),
-                        const Spacer(),
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: Colors.white.withValues(alpha: 0.5),
-                          size: 14,
                         ),
                       ],
                     ),
