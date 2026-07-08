@@ -36,6 +36,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - .env
     # Include all images in the images folder so you can drop in a new logo without editing this file
     - assets/images/
     # Include all legal documents (EULA, Privacy Policy, Terms of Service)

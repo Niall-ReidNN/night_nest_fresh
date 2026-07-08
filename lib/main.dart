@@ -157,6 +157,7 @@ class NightNestApp extends StatelessWidget {
 
     return MaterialApp(
       title: 'Night Nest',
+      debugShowCheckedModeBanner: false,
       theme: theme,
       navigatorObservers: [observer],
       home: const SplashScreen(),
