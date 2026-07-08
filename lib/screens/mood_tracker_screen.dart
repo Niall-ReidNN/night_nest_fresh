@@ -41,7 +41,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
 
   Future<void> _loadEntries() async {
     final user = FirebaseAuth.instance.currentUser;
-    print('Mood Tracker: Loading entries for user: ${user?.uid}');
+    debugPrint('Mood Tracker: Loading entries for user: ${user?.uid}');
     
     // Listen to Firestore in real-time
     if (user != null) {
@@ -56,13 +56,13 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
             .snapshots()
             .listen(
           (snapshot) {
-            print('Mood Tracker: Real-time update - Found ${snapshot.docs.length} reflections');
+            debugPrint('Mood Tracker: Real-time update - Found ${snapshot.docs.length} reflections');
             setState(() {
               _entries.clear();
               _dailyReflections.clear();
               for (var doc in snapshot.docs) {
                 final data = doc.data();
-                print('Mood Tracker: Processing reflection from ${data['timestamp']}');
+                debugPrint('Mood Tracker: Processing reflection from ${data['timestamp']}');
                 final entry = JournalEntry(
                   text: data['reflection'] ?? 'Daily reflection',
                   timestamp: DateTime.parse(data['timestamp'] ?? DateTime.now().toIso8601String()),
@@ -74,16 +74,16 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
             });
           },
           onError: (e) {
-            print('Mood Tracker: Error loading real-time reflections: $e');
+            debugPrint('Mood Tracker: Error loading real-time reflections: $e');
             _loadEntriesFromLocalStorage();
           },
         );
         return;
       } catch (e) {
-        print('Mood Tracker: Error setting up listener: $e');
+        debugPrint('Mood Tracker: Error setting up listener: $e');
       }
     } else {
-      print('Mood Tracker: No user logged in');
+      debugPrint('Mood Tracker: No user logged in');
     }
     
     // Fall back to local storage
@@ -91,17 +91,17 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
   }
 
   void _loadEntriesFromLocalStorage() async {
-    print('Mood Tracker: Loading from local storage');
+    debugPrint('Mood Tracker: Loading from local storage');
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_prefsKey);
     if (raw == null) {
-      print('Mood Tracker: No local entries found');
+      debugPrint('Mood Tracker: No local entries found');
       return;
     }
     try {
       final decoded = json.decode(raw);
       if (decoded is! List<dynamic>) {
-        print('Mood Tracker: Data is not a list, skipping');
+        debugPrint('Mood Tracker: Data is not a list, skipping');
         return;
       }
       
@@ -116,13 +116,13 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
               _entries.add(entry);
             }
           } catch (itemError) {
-            print('Mood Tracker: Skipped invalid entry: $itemError');
+            debugPrint('Mood Tracker: Skipped invalid entry: $itemError');
           }
         }
       });
-      print('Mood Tracker: Loaded ${_entries.length} entries from local storage');
+      debugPrint('Mood Tracker: Loaded ${_entries.length} entries from local storage');
     } catch (e) {
-      print('Mood Tracker: Error parsing local storage: $e');
+      debugPrint('Mood Tracker: Error parsing local storage: $e');
     }
   }
 

@@ -421,8 +421,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           TextButton(
             onPressed: () async {
               final code = codeController.text.trim();
+              final messenger = ScaffoldMessenger.of(context);
+              final dialogNavigator = Navigator.of(ctx);
               if (code.length != 6) {
-                ScaffoldMessenger.of(context).showSnackBar(
+                messenger.showSnackBar(
                   const SnackBar(content: Text('Code must be 6 digits')),
                 );
                 return;
@@ -437,11 +439,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 debugPrint('✅ Step 1 SUCCESS');
 
                 if (!familyDoc.exists) {
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Invalid code - family not found')),
-                    );
-                  }
+                  messenger.showSnackBar(
+                    const SnackBar(content: Text('Invalid code - family not found')),
+                  );
                   return;
                 }
 
@@ -468,8 +468,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 debugPrint('✅ Step 3 SUCCESS - User profile updated');
 
                 if (mounted) {
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  dialogNavigator.pop();
+                  messenger.showSnackBar(
                     const SnackBar(content: Text('✅ Joined family successfully!')),
                   );
                 }
@@ -514,10 +514,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    return WillPopScope(
-      onWillPop: () async {
-        Navigator.pushReplacementNamed(context, '/main');
-        return false;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) Navigator.pushReplacementNamed(context, '/main');
       },
       child: Scaffold(
         appBar: AppBar(
@@ -543,7 +543,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             if (_familyData != null)
               Card(
                 elevation: 8,
-                color: const Color(0xFF00E6A8).withOpacity(0.15),
+                color: const Color(0xFF00E6A8).withValues(alpha: 0.15),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                   side: const BorderSide(
@@ -609,11 +609,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             else
               Card(
                 elevation: 4,
-                color: Colors.white.withOpacity(0.05),
+                color: Colors.white.withValues(alpha: 0.05),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                   side: BorderSide(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     width: 1,
                   ),
                 ),
@@ -624,7 +624,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.1),
+                          color: Colors.white.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Icon(
@@ -666,11 +666,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             // Username Section
             Card(
               elevation: 4,
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha: 0.1),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
                 side: BorderSide(
-                  color: const Color(0xFF00E6A8).withOpacity(0.3),
+                  color: const Color(0xFF00E6A8).withValues(alpha: 0.3),
                   width: 1,
                 ),
               ),
@@ -734,11 +734,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             // Night Affirmations Section
             Card(
               elevation: 4,
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha: 0.1),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
                 side: BorderSide(
-                  color: const Color(0xFF5EE2D7).withOpacity(0.3),
+                  color: const Color(0xFF5EE2D7).withValues(alpha: 0.3),
                   width: 1,
                 ),
               ),
@@ -773,7 +773,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         _scheduleNotifications();
                       },
                       activeThumbColor: const Color(0xFF00E6A8),
-                      activeTrackColor: const Color(0xFF00E6A8).withOpacity(0.3),
+                      activeTrackColor: const Color(0xFF00E6A8).withValues(alpha: 0.3),
                     ),
                     if (_notificationsEnabled) ...[
                       const SizedBox(height: 12),
@@ -854,11 +854,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             // Family & Partners Section
             Card(
               elevation: 4,
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha: 0.1),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
                 side: BorderSide(
-                  color: const Color(0xFFFF69B4).withOpacity(0.3),
+                  color: const Color(0xFFFF69B4).withValues(alpha: 0.3),
                   width: 1,
                 ),
               ),
@@ -925,7 +925,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             // Children Profiles Section
             Card(
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha: 0.1),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -966,11 +966,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             // Notion Sync Section
             Card(
               elevation: 4,
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha: 0.1),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
                 side: BorderSide(
-                  color: const Color(0xFF8B5CF6).withOpacity(0.5),
+                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.5),
                   width: 1,
                 ),
               ),
@@ -1091,7 +1091,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           : const Icon(Icons.wifi_tethering),
                       label: const Text('Test Connection'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white.withOpacity(0.15),
+                        backgroundColor: Colors.white.withValues(alpha: 0.15),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                         shape: RoundedRectangleBorder(
@@ -1107,7 +1107,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           color: (_notionTestSuccess
                                   ? const Color(0xFF00E6A8)
                                   : Colors.red.shade400)
-                              .withOpacity(0.15),
+                              .withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: _notionTestSuccess
@@ -1148,7 +1148,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             // App Information Section
             Card(
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha: 0.1),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -1182,7 +1182,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
-                color: Colors.white.withOpacity(0.05),
+                color: Colors.white.withValues(alpha: 0.05),
               ),
               padding: const EdgeInsets.all(8),
               child: HtmlElementView(

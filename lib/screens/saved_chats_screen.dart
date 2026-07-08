@@ -72,7 +72,7 @@ class _SavedChatsScreenState extends State<SavedChatsScreen> {
           ? Center(
               child: Text(
                 'No saved chats yet.',
-                style: TextStyle(color: Colors.white.withOpacity(0.7)),
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
               ),
             )
           : ListView.separated(

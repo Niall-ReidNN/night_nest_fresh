@@ -204,7 +204,7 @@ class _JournalScreenState extends State<JournalScreen> {
           // Input card
           Card(
             margin: const EdgeInsets.symmetric(vertical: 6),
-            color: Colors.white.withOpacity(0.04),
+            color: Colors.white.withValues(alpha: 0.04),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
@@ -277,7 +277,7 @@ class _JournalScreenState extends State<JournalScreen> {
           // Mood trend summary (recent N days)
           Card(
             margin: const EdgeInsets.symmetric(vertical: 6),
-            color: Colors.white.withOpacity(0.02),
+            color: Colors.white.withValues(alpha: 0.02),
             child: Padding(
               padding: const EdgeInsets.all(12.0),
               child: Column(
@@ -374,7 +374,7 @@ class _JournalScreenState extends State<JournalScreen> {
                 final entry = entries[index];
                 return Card(
                   margin: const EdgeInsets.symmetric(vertical: 6),
-                  color: Colors.white.withOpacity(0.04),
+                  color: Colors.white.withValues(alpha: 0.04),
                   child: ListTile(
                     title: Text(
                       entry.text,

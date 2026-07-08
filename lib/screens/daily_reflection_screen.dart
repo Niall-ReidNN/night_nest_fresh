@@ -59,7 +59,7 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
           return;
         }
       } catch (e) {
-        print('Error loading from Firestore: $e');
+        debugPrint('Error loading from Firestore: $e');
       }
     }
     
@@ -76,9 +76,9 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
     final prefs = await SharedPreferences.getInstance();
     final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
     
-    print('Daily Reflection: Saving for date: $today');
-    print('Daily Reflection: Reflection text length: ${_reflectionController.text.length}');
-    print('Daily Reflection: Mood value: $_moodValue');
+    debugPrint('Daily Reflection: Saving for date: $today');
+    debugPrint('Daily Reflection: Reflection text length: ${_reflectionController.text.length}');
+    debugPrint('Daily Reflection: Mood value: $_moodValue');
     
     // Save to local storage
     await prefs.setString('reflection_$today', _reflectionController.text);
@@ -87,11 +87,11 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
 
     // Save to Firestore
     final user = FirebaseAuth.instance.currentUser;
-    print('Daily Reflection: Current user: ${user?.uid}');
+    debugPrint('Daily Reflection: Current user: ${user?.uid}');
     if (user != null) {
       try {
         final moodLabel = _getMoodLabelForTracker(_moodValue.toInt());
-        print('Daily Reflection: Saving to Firestore with mood_label: $moodLabel');
+        debugPrint('Daily Reflection: Saving to Firestore with mood_label: $moodLabel');
         await FirebaseFirestore.instance
             .collection('users')
             .doc(user.uid)
@@ -104,12 +104,12 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
           'mood_label': moodLabel,
           'timestamp': DateTime.now().toIso8601String(),
         }, SetOptions(merge: true));
-        print('Daily Reflection: Successfully saved to Firestore');
+        debugPrint('Daily Reflection: Successfully saved to Firestore');
       } catch (e) {
-        print('Daily Reflection: Error saving to Firestore: $e');
+        debugPrint('Daily Reflection: Error saving to Firestore: $e');
       }
     } else {
-      print('Daily Reflection: No user logged in, skipping Firestore save');
+      debugPrint('Daily Reflection: No user logged in, skipping Firestore save');
     }
 
     // Also save to journal entries for mood tracker sync
@@ -248,10 +248,10 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
             const SizedBox(height: 12),
             Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF0F3038).withOpacity(0.6),
+                color: const Color(0xFF0F3038).withValues(alpha: 0.6),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: const Color(0xFF5EE2D7).withOpacity(0.3),
+                  color: const Color(0xFF5EE2D7).withValues(alpha: 0.3),
                 ),
               ),
               child: TextField(
@@ -262,7 +262,7 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
                   hintText:
                       'What happened today? How did you feel? What are you grateful for?',
                   hintStyle: TextStyle(
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withValues(alpha: 0.5),
                   ),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.all(16),
@@ -282,10 +282,10 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
             const SizedBox(height: 12),
             Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF0F3038).withOpacity(0.6),
+                color: const Color(0xFF0F3038).withValues(alpha: 0.6),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: const Color(0xFF00D9FF).withOpacity(0.3),
+                  color: const Color(0xFF00D9FF).withValues(alpha: 0.3),
                 ),
               ),
               child: TextField(
@@ -295,7 +295,7 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
                 decoration: InputDecoration(
                   hintText: 'One sentence intention for tomorrow...',
                   hintStyle: TextStyle(
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withValues(alpha: 0.5),
                   ),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.all(16),
@@ -315,10 +315,10 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
             const SizedBox(height: 16),
             Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF0F3038).withOpacity(0.6),
+                color: const Color(0xFF0F3038).withValues(alpha: 0.6),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: _getMoodColor(_moodValue).withOpacity(0.4),
+                  color: _getMoodColor(_moodValue).withValues(alpha: 0.4),
                   width: 2,
                 ),
               ),
@@ -340,7 +340,7 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
                     max: 5.0,
                     divisions: 4,
                     activeColor: _getMoodColor(_moodValue),
-                    inactiveColor: Colors.white.withOpacity(0.2),
+                    inactiveColor: Colors.white.withValues(alpha: 0.2),
                     onChanged: (value) {
                       setState(() => _moodValue = value);
                     },
@@ -392,13 +392,13 @@ class _DailyReflectionScreenState extends State<DailyReflectionScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0A1F24).withOpacity(0.8),
+                color: const Color(0xFF0A1F24).withValues(alpha: 0.8),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 'Your daily reflections are saved locally on your device and help you track your emotional journey over time.',
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.6),
+                  color: Colors.white.withValues(alpha: 0.6),
                   fontSize: 12,
                   height: 1.5,
                 ),

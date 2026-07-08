@@ -546,7 +546,7 @@ class _SleepScheduleScreenState extends State<SleepScheduleScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: _typeColors[entry.type]!.withOpacity(0.2),
+                  color: _typeColors[entry.type]!.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
@@ -654,14 +654,16 @@ class _SleepScheduleScreenState extends State<SleepScheduleScreen> {
     final todayStats = _calculateDailyStats(_selectedDate);
     final todayEntries = _getEntriesForDate(_selectedDate);
 
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
         // Save active entry before pop
         if (_activeEntry != null) {
           await _saveSleepEntry(_activeEntry!);
           await _saveActiveEntry(_activeEntry!);
         }
-        return true;
+        if (context.mounted) Navigator.of(context).pop();
       },
       child: Scaffold(
         appBar: AppBar(
@@ -850,14 +852,14 @@ class _SleepScheduleScreenState extends State<SleepScheduleScreen> {
                       Icon(
                         Icons.schedule,
                         size: 64,
-                        color: Colors.grey.withOpacity(0.5),
+                        color: Colors.grey.withValues(alpha: 0.5),
                       ),
                       const SizedBox(height: 16),
                       Text(
                         'No entries for this day',
                         style: TextStyle(
                           fontSize: 16,
-                          color: Colors.grey.withOpacity(0.7),
+                          color: Colors.grey.withValues(alpha: 0.7),
                         ),
                       ),
                     ],
@@ -890,8 +892,8 @@ class _StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
-        border: Border.all(color: color.withOpacity(0.3)),
+        color: color.withValues(alpha: 0.15),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -924,8 +926,8 @@ class _ActiveEntryBanner extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: entry.type == 'sleep'
-              ? const Color(0xFF9D7FFF).withOpacity(0.2)
-              : const Color(0xFFFF9D7F).withOpacity(0.2),
+              ? const Color(0xFF9D7FFF).withValues(alpha: 0.2)
+              : const Color(0xFFFF9D7F).withValues(alpha: 0.2),
           border: Border.all(
             color: entry.type == 'sleep'
                 ? const Color(0xFF9D7FFF)
@@ -960,7 +962,7 @@ class _ActiveEntryBanner extends StatelessWidget {
                         '${duration.inHours}h ${(duration.inMinutes % 60)}m',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.grey.withOpacity(0.7),
+                          color: Colors.grey.withValues(alpha: 0.7),
                         ),
                       );
                     },
@@ -972,7 +974,7 @@ class _ActiveEntryBanner extends StatelessWidget {
               onPressed: onEnd,
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                backgroundColor: Colors.red.withOpacity(0.3),
+                backgroundColor: Colors.red.withValues(alpha: 0.3),
               ),
               child: const Text('End', style: TextStyle(fontSize: 12)),
             ),
@@ -1016,7 +1018,7 @@ class _TimelineEntry extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: typeColor.withOpacity(0.2),
+                    color: typeColor.withValues(alpha: 0.2),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(typeIcon, color: typeColor, size: 24),
@@ -1025,7 +1027,7 @@ class _TimelineEntry extends StatelessWidget {
                   Container(
                     width: 2,
                     height: 32,
-                    color: typeColor.withOpacity(0.3),
+                    color: typeColor.withValues(alpha: 0.3),
                   ),
               ],
             ),
@@ -1034,8 +1036,8 @@ class _TimelineEntry extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: typeColor.withOpacity(0.1),
-                  border: Border.all(color: typeColor.withOpacity(0.3)),
+                  color: typeColor.withValues(alpha: 0.1),
+                  border: Border.all(color: typeColor.withValues(alpha: 0.3)),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Column(
@@ -1056,7 +1058,7 @@ class _TimelineEntry extends StatelessWidget {
                             '${entry.calculatedDuration ~/ 60}m',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey.withOpacity(0.7),
+                              color: Colors.grey.withValues(alpha: 0.7),
                             ),
                           ),
                       ],
@@ -1066,7 +1068,7 @@ class _TimelineEntry extends StatelessWidget {
                       '${_formatTime(entry.startTime)} - ${entry.endTime != null ? _formatTime(entry.endTime!) : 'ongoing'}',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey.withOpacity(0.7),
+                        color: Colors.grey.withValues(alpha: 0.7),
                       ),
                     ),
                     if (entry.notes != null && entry.notes!.isNotEmpty) ...[
@@ -1108,7 +1110,7 @@ class _DetailRow extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              color: Colors.grey.withOpacity(0.7),
+              color: Colors.grey.withValues(alpha: 0.7),
               fontSize: 12,
             ),
           ),

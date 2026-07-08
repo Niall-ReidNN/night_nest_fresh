@@ -23,7 +23,7 @@ import '../models/sleep_schedule.dart';
 ///      Notes       – Text
 /// 3. Open the database page, click "..." > "Connections" and add your integration.
 /// 4. Copy the database ID from the URL:
-///      https://www.notion.so/<workspace>/<DATABASE_ID>?v=...
+///      https://www.notion.so/[workspace]/[DATABASE_ID]?v=...
 /// 5. Paste both values into Night Nest Settings > Notion Sync.
 class NotionService {
   static const _baseUrl = 'https://api.notion.com/v1';

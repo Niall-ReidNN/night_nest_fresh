@@ -75,13 +75,13 @@ class _AffirmationScreenState extends State<AffirmationScreen>
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        const Color(0xFF5EE2D7).withOpacity(0.1),
-                        const Color(0xFF00E6A8).withOpacity(0.1),
+                        const Color(0xFF5EE2D7).withValues(alpha: 0.1),
+                        const Color(0xFF00E6A8).withValues(alpha: 0.1),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: const Color(0xFF5EE2D7).withOpacity(0.3),
+                      color: const Color(0xFF5EE2D7).withValues(alpha: 0.3),
                       width: 2,
                     ),
                   ),

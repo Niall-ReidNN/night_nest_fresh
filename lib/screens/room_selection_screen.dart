@@ -82,7 +82,7 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
             ),
             const SizedBox(height: 24),
             Card(
-              color: const Color(0xFF003A3F).withOpacity(0.8),
+              color: const Color(0xFF003A3F).withValues(alpha: 0.8),
               child: ListTile(
                 leading: const Icon(Icons.bookmark, color: Colors.white),
                 title: const Text(
@@ -91,7 +91,7 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                 ),
                 subtitle: Text(
                   'View messages you saved locally',
-                  style: TextStyle(color: Colors.white.withOpacity(0.7)),
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
                 ),
                 onTap: () {
                   Navigator.pushNamed(context, '/saved_chats');
@@ -113,7 +113,7 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
     required Color color,
   }) {
     return Card(
-      color: const Color(0xFF003A3F).withOpacity(0.8),
+      color: const Color(0xFF003A3F).withValues(alpha: 0.8),
       elevation: 4,
       child: InkWell(
         onTap: () {
@@ -131,7 +131,7 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.2),
+                  color: color.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, size: 40, color: color),
@@ -154,7 +154,7 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                       description,
                       style: TextStyle(
                         fontSize: 14,
-                        color: Colors.white.withOpacity(0.7),
+                        color: Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                   ],
@@ -162,7 +162,7 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
               ),
               Icon(
                 Icons.arrow_forward_ios,
-                color: Colors.white.withOpacity(0.5),
+                color: Colors.white.withValues(alpha: 0.5),
                 size: 20,
               ),
             ],

@@ -116,7 +116,7 @@ class _PasswordScreenState extends State<PasswordScreen> {
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.deepPurple.withOpacity(0.3),
+                        color: Colors.deepPurple.withValues(alpha: 0.3),
                       ),
                       child: const Icon(
                         Icons.lock_outline,
@@ -155,7 +155,7 @@ class _PasswordScreenState extends State<PasswordScreen> {
                     hintText: 'Enter password',
                     hintStyle: TextStyle(color: Colors.grey[600]),
                     filled: true,
-                    fillColor: Colors.white.withOpacity(0.1),
+                    fillColor: Colors.white.withValues(alpha: 0.1),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: const BorderSide(
@@ -194,10 +194,10 @@ class _PasswordScreenState extends State<PasswordScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.red.withOpacity(0.2),
+                      color: Colors.red.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: Colors.red.withOpacity(0.5),
+                        color: Colors.red.withValues(alpha: 0.5),
                       ),
                     ),
                     child: Text(
@@ -217,7 +217,7 @@ class _PasswordScreenState extends State<PasswordScreen> {
                     onPressed: _isLoading ? null : _authenticate,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.deepPurple,
-                      disabledBackgroundColor: Colors.deepPurple.withOpacity(0.5),
+                      disabledBackgroundColor: Colors.deepPurple.withValues(alpha: 0.5),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),

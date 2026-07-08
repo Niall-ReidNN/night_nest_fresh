@@ -639,13 +639,13 @@ class _ChatScreenState extends State<ChatScreen> {
                               Icon(
                                 Icons.chat_bubble_outline,
                                 size: 64,
-                                color: Colors.white.withOpacity(0.3),
+                                color: Colors.white.withValues(alpha: 0.3),
                               ),
                               const SizedBox(height: 16),
                               Text(
                                 'No messages yet',
                                 style: TextStyle(
-                                  color: Colors.white.withOpacity(0.6),
+                                  color: Colors.white.withValues(alpha: 0.6),
                                   fontSize: 16,
                                 ),
                               ),
@@ -653,7 +653,7 @@ class _ChatScreenState extends State<ChatScreen> {
                               Text(
                                 'Be the first to send a message!',
                                 style: TextStyle(
-                                  color: Colors.white.withOpacity(0.4),
+                                  color: Colors.white.withValues(alpha: 0.4),
                                   fontSize: 14,
                                 ),
                               ),
@@ -751,7 +751,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                                           : 'Support'),
                                                   style: TextStyle(
                                                     color: textColor
-                                                        .withOpacity(0.95),
+                                                        .withValues(alpha: 0.95),
                                                     fontSize: small ? 9 : 10,
                                                     fontWeight: FontWeight.w600,
                                                   ),
@@ -774,7 +774,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                                       _formatTime(m.timestamp),
                                                       style: TextStyle(
                                                         color: textColor
-                                                            .withOpacity(0.85),
+                                                            .withValues(alpha: 0.85),
                                                         fontSize: small
                                                             ? 8
                                                             : 9,
@@ -788,7 +788,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                                         icon: Icon(
                                                           Icons.bookmark_border,
                                                           color: textColor
-                                                              .withOpacity(0.95),
+                                                              .withValues(alpha: 0.95),
                                                           size: 16,
                                                         ),
                                                         tooltip: 'Save message',
@@ -824,12 +824,12 @@ class _ChatScreenState extends State<ChatScreen> {
                                               ),
                                               decoration: BoxDecoration(
                                                 color: const Color(0xFF1A4A52)
-                                                    .withOpacity(0.8),
+                                                    .withValues(alpha: 0.8),
                                                 borderRadius:
                                                     BorderRadius.circular(14),
                                                 border: Border.all(
                                                   color: Colors.white
-                                                      .withOpacity(0.3),
+                                                      .withValues(alpha: 0.3),
                                                   width: 1,
                                                 ),
                                               ),
@@ -862,17 +862,17 @@ class _ChatScreenState extends State<ChatScreen> {
                                     ),
                                     decoration: BoxDecoration(
                                       color: const Color(0xFF003A3F)
-                                          .withOpacity(0.4),
+                                          .withValues(alpha: 0.4),
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
-                                        color: Colors.white.withOpacity(0.2),
+                                        color: Colors.white.withValues(alpha: 0.2),
                                       ),
                                     ),
                                     child: Text(
                                       '+',
                                       style: TextStyle(
                                         fontSize: 11,
-                                        color: Colors.white.withOpacity(0.6),
+                                        color: Colors.white.withValues(alpha: 0.6),
                                       ),
                                     ),
                                   ),
@@ -897,7 +897,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         Text(
                           '$_otherUserTyping is typing',
                           style: TextStyle(
-                            color: Colors.white.withOpacity(0.6),
+                            color: Colors.white.withValues(alpha: 0.6),
                             fontSize: 12,
                             fontStyle: FontStyle.italic,
                           ),
@@ -1022,7 +1022,7 @@ class _TypingDotState extends State<_TypingDot>
         width: 4,
         height: 4,
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.6),
+          color: Colors.white.withValues(alpha: 0.6),
           shape: BoxShape.circle,
         ),
       ),
