@@ -32,14 +32,20 @@ service cloud.firestore {
 
     // Families collection - only allow family members to access
     match /families/{familyCode} {
-      allow read, write: if request.auth != null && 
-                            get(/databases/$(database)/documents/families/$(familyCode)).data.memberIds[request.auth.uid] != null;
-      
+      allow read, write: if request.auth != null &&
+                            request.auth.uid in get(/databases/$(database)/documents/families/$(familyCode)).data.memberIds;
+
       // Explicitly allow sub-collections for authenticated family members only
       match /{document=**} {
-        allow read, write: if request.auth != null && 
-                              get(/databases/$(database)/documents/families/$(familyCode)).data.memberIds[request.auth.uid] != null;
+        allow read, write: if request.auth != null &&
+                              request.auth.uid in get(/databases/$(database)/documents/families/$(familyCode)).data.memberIds;
       }
+    }
+
+    // Children collection - only accessible to family members
+    match /children/{childId} {
+      allow read, write: if request.auth != null &&
+                            request.auth.uid in get(/databases/$(database)/documents/families/$(resource.data.familyId)).data.memberIds;
     }
 
     // Default deny all other access
